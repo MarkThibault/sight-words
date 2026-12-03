@@ -1,5 +1,4 @@
-// The Grown-up corner: a full-screen page that opens on Progress. Tablets switch pages with the tabs, and phones with
-// the ☰ menu, which shows the page's name in place of the tabs.
+// The Grown-up corner: a full-screen page that opens on Progress, with tabs for its pages on every screen.
 'use strict';
 
 const { test, expect, WORDS, NEXT_WORDS, openApp, savedProgress, starred, exactly, panelRow, openGrownupCorner, openCornerPage } = require('./helpers');
@@ -30,21 +29,75 @@ test('the Words page lists every word, and its buttons show only the words with 
   await expect(rows).toHaveCount(WORDS.length - 4);
   await page.locator('#word-filters .chip', { hasText: 'Turned off' }).click();
   await expect(rows.locator('.panel-word')).toHaveText([exactly(off)]);
-  await expect(rows.locator('.panel-num')).toHaveText(['6']); // its place in the learning order, even when filtered
+  // still under its group of ten, which still counts the whole group's stars
+  await expect(page.locator('#panel-list .word-group-title')).toHaveText(['Words 1–10']);
+  await expect(page.locator('#panel-list .word-group-goal')).toHaveText(['⭐ 3 of 10']);
 });
 
-test('the Words page numbers the words in learning order, with each switch at the end of its row, named by its word', async ({ page }) => {
-  await openApp(page);
+test('the Words page lists the words in groups of ten, each with its stars so far, in tiles of at most two columns', async ({ page }) => {
+  await openApp(page, { progress: { words: starred(WORDS.slice(0, 3)) } });
   await openGrownupCorner(page, 'words');
-  const rows = page.locator('#panel-list li');
-  await expect(rows.locator('.panel-num')).toHaveText(WORDS.map((w, i) => String(i + 1)));
-  const first = rows.first();
-  await expect(first.locator(':scope > :last-child')).toHaveClass(/word-switch/);
-  await expect(first.getByRole('switch', { name: WORDS[0], exact: true })).toBeVisible();
-  // Every part of the row fits on one line, without spilling out of it
-  const fits = await rows.evaluateAll((items) => items.every((li) => li.scrollWidth <= li.clientWidth
-    && [...li.children].every((el) => Math.abs(el.getBoundingClientRect().top + el.offsetHeight / 2 - (li.getBoundingClientRect().top + li.offsetHeight / 2)) < 6)));
+
+  // A group for every ten words, in learning order, and the last one may be shorter
+  const groups = Math.ceil(WORDS.length / 10);
+  await expect(page.locator('#panel-list .word-group')).toHaveCount(groups);
+  const last = WORDS.length - (groups - 1) * 10;
+  const lastFirst = (groups - 1) * 10 + 1;
+  await expect(page.locator('#panel-list .word-group-title').last())
+    .toHaveText(last === 1 ? `Word ${lastFirst}` : `Words ${lastFirst}–${WORDS.length}`);
+  const first = page.locator('#panel-list .word-group').first();
+  await expect(first.locator('.word-group-title')).toHaveText('Words 1–10');
+  await expect(first.locator('.word-group-goal')).toHaveText('⭐ 3 of 10');
+  await expect(first.locator('.panel-word')).toHaveText(WORDS.slice(0, 10).map(exactly));
+
+  // Each tile: the word, then its sticker circle and its switch, named by the word
+  const row = first.locator('li').first();
+  await expect(row.locator('.sticker-btn')).toHaveText(/./); // the word's sticker, since it has a star
+  await expect(row.locator(':scope > :last-child')).toHaveClass(/word-switch/);
+  await expect(row.getByRole('switch', { name: WORDS[0], exact: true })).toBeVisible();
+  await expect(first.locator('li').nth(4).locator('.sticker-btn')).toHaveAccessibleName(`Give ${WORDS[4]} a sticker`);
+
+  // Everything fits inside the page, down to a 360 px phone, in two columns at most (one on a phone)
+  const layout = () => page.evaluate(() => {
+    const card = document.getElementById('page-words').getBoundingClientRect();
+    const rows = [...document.querySelectorAll('#panel-list li')];
+    return {
+      fits: rows.every((li) => li.scrollWidth <= li.clientWidth && li.getBoundingClientRect().right <= card.right
+        && li.getBoundingClientRect().left >= card.left),
+      columns: new Set(rows.map((li) => Math.round(li.getBoundingClientRect().left))).size,
+    };
+  });
+  let { fits, columns } = await layout();
   expect(fits).toBe(true);
+  expect(columns).toBe(isPhone(page) ? 1 : 2);
+  if (isPhone(page)) {
+    await page.setViewportSize({ width: 360, height: 740 });
+    ({ fits, columns } = await layout());
+    expect(fits).toBe(true);
+  } else {
+    await page.setViewportSize({ width: 1600, height: 900 }); // a wide desktop still has two columns
+    ({ columns } = await layout());
+    expect(columns).toBe(2);
+  }
+});
+
+test('the sticker circle and the switch each say what they just did, for a moment', async ({ page }) => {
+  await openApp(page, { progress: { words: starred(WORDS.slice(0, 1)) } });
+  await openGrownupCorner(page, 'words');
+  const message = page.locator('#gc-toast');
+
+  await panelRow(page, WORDS[1]).locator('.sticker-btn').click();
+  const sticker = await panelRow(page, WORDS[1]).locator('.sticker-btn').textContent();
+  await expect(message).toHaveText(`Gave “${WORDS[1]}” the ${sticker} sticker`);
+  await expect(message).toHaveClass(/show/);
+  await panelRow(page, WORDS[1]).locator('.sticker-btn').click();
+  await expect(message).toHaveText(`Took the ${sticker} sticker away from “${WORDS[1]}”`);
+
+  await panelRow(page, WORDS[2]).locator('.word-switch').click();
+  await expect(message).toHaveText(`“${WORDS[2]}” is off: it's skipped in practice`);
+  await panelRow(page, WORDS[2]).locator('.word-switch').click();
+  await expect(message).toHaveText(`“${WORDS[2]}” is back on`);
+  await expect(message).not.toHaveClass(/show/, { timeout: 5_000 }); // and it goes by itself
 });
 
 test('the tabs work as tabs: linked to their pages, and the arrow keys move between them', async ({ page }) => {
@@ -171,7 +224,7 @@ test('This week shows the days played and the new stars, and ‹ shows last week
 
   // A star given on the Words page is the grown-up's, so it isn't a new star for the child
   await openCornerPage(page, 'words');
-  await panelRow(page, WORDS[3]).locator('.chip').click();
+  await panelRow(page, WORDS[3]).locator('.sticker-btn').click();
   await openCornerPage(page, 'progress');
   await expect(page.locator('#week-stars .gc-word')).toHaveText([WORDS[2]]);
 });

@@ -86,7 +86,7 @@ test('Progress lists the words that need practice, with why, and the Words page 
   await openCornerPage(page, 'words');
   await page.locator('#word-filters .chip', { hasText: 'Needs practice' }).click();
   await expect(page.locator('#panel-list .panel-word')).toHaveText([/said/, /of/, /was/]); // in learning order
-  await expect(page.locator('#panel-list .practice-mark')).toHaveCount(3);
+  await expect(page.locator('#panel-list .practice-mark')).toHaveText(['🔁', '🔁', '🔁']);
 });
 
 test(`right the first time ${PRACTICE.CLEAR} times in a row takes a word off, and older misses stop counting`, async ({ page }) => {
@@ -111,7 +111,7 @@ test(`Progress shows at most ${PRACTICE.SHOW} words, and says how many more the 
   await openApp(page, { progress: { words: Object.fromEntries(missed.map((w) => [w, { heard: 1, known: false, tries: [0, 0, 0] }])) } });
   await openGrownupCorner(page);
   await expect(page.locator('#practice-list li')).toHaveCount(PRACTICE.SHOW);
-  await expect(page.locator('#practice-more')).toHaveText('And 2 more, marked 🧡 on the Words page.');
+  await expect(page.locator('#practice-more')).toHaveText('And 2 more, marked 🔁 on the Words page.');
 });
 
 test('▶ Practice these words plays a reading round of just those words, and a tip names them for practice away from the screen', async ({ page }) => {

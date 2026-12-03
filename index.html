@@ -240,7 +240,7 @@
           <div id="progress-tiles" class="gc-tiles"></div>
           <div class="gc-cards">
             <div class="gc-card">
-              <h3>🧡 Needs practice</h3>
+              <h3>🔁 Needs practice</h3>
               <p class="panel-tip">Words that keep getting missed, or skipped without a star. <span data-number="practiceClear"></span> right in a row takes a word off the list. Only you see this.</p>
               <ul id="practice-list" class="practice-list"></ul>
               <p id="practice-empty" class="practice-empty">Nothing yet. Words that need more practice show here after a few rounds and games.</p>
@@ -271,9 +271,9 @@
         </section>
 
         <section id="page-words" aria-labelledby="tab-words" class="gc-page" role="tabpanel" data-page="words" hidden>
-          <p class="panel-tip">In learning order. Tap a sticker button to give or take away a sticker. Turn a word off to skip it in practice; it stays off even after a reset.</p>
+          <p class="panel-tip">In learning order, in groups of ten. Tap a circle to give or take away a sticker. Turn a word off to skip it in practice; it stays off even after a reset.</p>
           <div id="word-filters" class="gc-filters" role="group" aria-label="Show"></div>
-          <ul id="panel-list" class="panel-list"></ul>
+          <div id="panel-list" class="panel-list"></div>
           <p id="panel-list-empty" class="panel-tip" hidden>No words here.</p>
         </section>
 
@@ -320,7 +320,7 @@
             <h4>👋 Start here</h4>
             <ol>
               <li>Let your child play <b>Let's Read!</b> most days. A star means a word they can read on their own.</li>
-              <li>Once a week, look at <b>🧡 Needs practice</b> on the <b>Progress</b> page, and tap <b>▶ Practice these words</b> to play them together.</li>
+              <li>Once a week, look at <b>🔁 Needs practice</b> on the <b>Progress</b> page, and tap <b>▶ Practice these words</b> to play them together.</li>
               <li>Now and then, <b>Save a copy</b> on the <b>Settings</b> page, so progress is never lost.</li>
               <li>Look through each page once: <b>Words</b> turns words on and off, and <b>Settings</b> has the voice, sound effects and calmer animations.</li>
             </ol>
@@ -328,7 +328,7 @@
           <h4>The games</h4>
           <ul>
             <li><b>Let's Read! ▶</b> shows up to <span data-number="roundMax"></span> words, one at a time. Tap the word to hear it, or <b>🧩 Sound it out</b> to hear it one sound at a time. When your child can read it, tap <b>I know it! ⭐</b>. Otherwise tap <b>Next ➜</b>. Once a word has been heard or sounded out, <b>I know it!</b> turns off for that word, so a star always means your child read it alone.</li>
-            <li><b>🔁 Check-up</b> is the same, with only words that already have a star: the ones not seen for the longest, so learned words don't fade. It opens once your child has a star. Here <b>Next</b> says <b>🔁 Practice it</b>: a word passed with it keeps its star and sticker, and goes on <b>🧡 Needs practice</b> for you.</li>
+            <li><b>🔁 Check-up</b> is the same, with only words that already have a star: the ones not seen for the longest, so learned words don't fade. It opens once your child has a star. Here <b>Next</b> says <b>🔁 Practice it</b>: a word passed with it keeps its star and sticker, and goes on <b>🔁 Needs practice</b> for you.</li>
             <li><b>⏱️ Timed run</b> goes through every word against the clock and saves the best time.</li>
             <li><b>👂 Listen &amp; tap</b>: hear a word, then find it among <span data-number="listenChoices"></span>.</li>
             <li><b>🧱 Build the word</b>: hear a word, then put its sounds in order. Each sound starts as a blank line. Tapping the word sounds out the parts placed so far and the next blank, as a hint.</li>
@@ -347,8 +347,8 @@
           <p>Progress is saved only on this device, and removing the app erases it. On the <b>Settings</b> page, <b>Save a copy</b> saves it to a small file, usually in Downloads. Keep it somewhere safe, or open it on another device with <b>Load a copy</b>, which asks before replacing that device's progress. The voice choice isn't in the copy, since each device has its own voices.</p>
           <h4>📅 This week</h4>
           <p>On the <b>Progress</b> page, <b>This week</b> shows the days your child played a round or a game, Sunday to Saturday, and the words they got a star for that week. Stars you give on the <b>Words</b> page aren't counted. The <b>‹</b> arrow shows last week. It starts counting days from this version of the app.</p>
-          <h4>🧡 Needs practice</h4>
-          <p>The <b>Progress</b> page lists up to <span data-number="practiceShow"></span> words your child finds hard, the most missed first, and the <b>Words</b> page marks every one with 🧡. Your child never sees it, and it never changes stars, stickers or medals. A word is on the list when:</p>
+          <h4>🔁 Needs practice</h4>
+          <p>The <b>Progress</b> page lists up to <span data-number="practiceShow"></span> words your child finds hard, the most missed first, and the <b>Words</b> page marks every one with 🔁. Your child never sees it, and it never changes stars, stickers or medals. A word is on the list when:</p>
           <ul>
             <li>it was missed <span data-number="practiceMisses"></span> times in its last <span data-number="practiceTries"></span> tries in the games: a wrong tap in <b>Listen &amp; tap</b>, which also notes the word tapped instead, or a wrong tile in <b>Build the word</b>. This counts words with a star too, since <b>I know it!</b> is your child's own tap.</li>
             <li>or it has no star yet and was passed with <b>Next</b> in <span data-number="practiceStuck"></span> reading rounds.</li>
@@ -357,6 +357,7 @@
           <p><b>▶ Practice these words</b> closes this corner and asks you to hand the device to your child, who taps <b>Let's read!</b> to start a reading round of just those words. It's a round like any other: <b>I know it!</b> still earns a star. Below the list, a tip suggests a way to practice them away from the screen, a new one each day.</p>
           <p>Getting it right the first time <span data-number="practiceClear"></span> times in a row in the games takes it off, and a star clears the reading rounds. It starts counting from this version of the app, so the list fills up over a few days of play. <b>Reset all progress</b> clears it.</p>
           <h4>Turning words on and off</h4>
+          <p>The <b>Words</b> page lists the words in groups of ten, each showing how many have a star: a goal to work through together. Tap a word's circle to give or take away its sticker, and a short message says what changed.</p>
           <p>Each word on the <b>Words</b> page has a switch. A word that's off is skipped in every round and game, and its sticker is hidden until it's back on. Words stay off even after <b>Reset all progress</b>, and at least one word always stays on.</p>
           <h4>Installing for offline play</h4>
           <ul>
@@ -370,6 +371,8 @@
         </section>
       </div>
     </div>
+    <!-- What a sticker circle or switch on the Words page just did, for a moment -->
+    <p id="gc-toast" class="gc-toast" role="status"></p>
   </dialog>
 
   <!-- "Are you sure?" for Reset all progress: a pop-up over the Grown-up Corner. Keep everything comes first, so it's

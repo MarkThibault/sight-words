@@ -20,7 +20,7 @@ const els = {
   prizeBtn: $('prize-btn'), prizeBtnText: $('prize-btn-text'), prizeBtnBadge: $('prize-btn-badge'), trophyBadge: $('trophy-badge'), prizeCard: $('prize-card'), prizeTitle: $('prize-title'), prizeList: $('prize-list'), prizeLater: $('prize-later'),
   prizeNote: $('prize-note'), prizeActions: $('prize-actions'), prizeConfirm: $('prize-confirm'), prizeChosen: $('prize-chosen'),
   prizeYes: $('prize-yes'), prizeBack: $('prize-back'),
-  panel: $('parent-panel'), panelList: $('panel-list'), panelListEmpty: $('panel-list-empty'), wordFilters: $('word-filters'),
+  panel: $('parent-panel'), gcToast: $('gc-toast'), panelList: $('panel-list'), panelListEmpty: $('panel-list-empty'), wordFilters: $('word-filters'),
   panelClose: $('panel-close'), reset: $('reset-btn'), panelBody: $('gc-body'),
   progressTiles: $('progress-tiles'), nextWords: $('next-words'),
   practiceList: $('practice-list'), practiceEmpty: $('practice-empty'), practiceMore: $('practice-more'),

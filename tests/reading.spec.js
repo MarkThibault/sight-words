@@ -50,7 +50,7 @@ test('a sticker taken away leaves a gap that the next star fills, and the scene 
   // A grown-up takes away the second sticker of the set
   const gapWord = firstSet[1];
   await openGrownupCorner(page, 'words');
-  await page.locator('#panel-list li').filter({ hasText: beach.stickers[1] }).locator('.chip').click();
+  await page.locator('#panel-list li').filter({ hasText: beach.stickers[1] }).locator('.sticker-btn').click();
   await page.locator('#panel-close').click();
   let progress = await savedProgress(page);
   expect(progress.words[gapWord].known).toBe(false);
