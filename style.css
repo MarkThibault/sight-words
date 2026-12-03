@@ -1495,14 +1495,15 @@ html.calm *, html.calm *::before, html.calm *::after {
 .grownup-page .gc-start-over { margin-top: var(--line-space-small); }
 /* The Guide: a dotted line before each part, like Settings, so each one reads on its own */
 .grownup-page .guide-body h4:not(:first-child) { margin-top: var(--line-space-small); padding-top: var(--line-space-small); border-top: 2px dashed var(--dots); }
-/* This week's ‹ ›: round, with the arrow in the middle */
-.grownup-page .week-arrow {
+/* This week's ‹ ›: round, with the arrow in the middle. The arrows are drawn low, at the height of small letters,
+   so the extra space below lifts them to the middle. .chip comes first, so its padding doesn't win. */
+.grownup-page .chip.week-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 40px;
   height: 40px;
-  padding: 0 0 2px;
+  padding: 0 0 5px;
   border-radius: 50%;
   line-height: 1;
 }
