@@ -1,7 +1,7 @@
 // The home screen at phone and tablet sizes: stickers stay out from behind the title and buttons.
 'use strict';
 
-const { test, expect, WORDS, STICKER_SETS, openApp, starred } = require('./helpers');
+const { test, expect, WORDS, STICKER_SETS, openApp, starred, openGrownupCorner } = require('./helpers');
 
 // With all 31 stickers, short phones run out of room and stickers overlap the buttons (a known limit), so this
 // uses a number that should always fit.
@@ -93,5 +93,31 @@ test('the dotted lines on the home screen have the same space above and below as
     const { title, games } = await spaces();
     expect(title[0], 'above and below the title line').toBe(title[1]);
     expect(title, 'the title line and the games line').toEqual(games);
+  }
+});
+
+test('the ‹ and › of This week sit in the middle of their round buttons', async ({ page }) => {
+  await openApp(page);
+  await openGrownupCorner(page);
+  // Where the arrow's ink is, from the font's own measurements: the line box centers easily, but the arrows are
+  // drawn low in it, at the height of small letters
+  const offsets = await page.evaluate(() => ['week-prev', 'week-next'].map((id) => {
+    const button = document.getElementById(id);
+    const style = getComputedStyle(button);
+    const range = document.createRange();
+    range.selectNodeContents(button);
+    const text = range.getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    const canvas = document.createElement('canvas').getContext('2d');
+    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const ink = canvas.measureText(button.textContent);
+    const baseline = text.top + ink.fontBoundingBoxAscent;
+    const inkMiddle = { x: text.left + (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 2,
+      y: baseline + (ink.actualBoundingBoxDescent - ink.actualBoundingBoxAscent) / 2 };
+    return { x: inkMiddle.x - (box.left + box.width / 2), y: inkMiddle.y - (box.top + box.height / 2) };
+  }));
+  for (const { x, y } of offsets) {
+    expect(Math.abs(x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(y)).toBeLessThanOrEqual(1);
   }
 });
