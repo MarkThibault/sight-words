@@ -1227,24 +1227,56 @@ html.calm *, html.calm *::before, html.calm *::after {
 .panel p { margin: 4px 0; }
 .panel-tip { color: #666; font-size: 1rem; }
 
-.panel-list {
+/* The Words page: groups of ten, each with a heading, a dotted line and its goal, then soft tiles in two columns */
+.panel-list { margin-top: 12px; }
+.word-group + .word-group { margin-top: 18px; }
+.word-group-head, .word-tiles { max-width: 1100px; }
+.word-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #a08c6c; font-size: 0.95rem; font-weight: 700; }
+.word-group-title { flex: none; margin: 0; font-size: inherit; }
+.word-group-line { flex: 1; min-width: 12px; border-top: 2px dashed #f0d98a; }
+.word-group-goal { flex: none; display: flex; align-items: center; gap: 8px; color: #8a6d1f; white-space: nowrap; }
+.word-group-bar { width: 70px; height: 8px; overflow: hidden; border-radius: 999px; background: #fff3bf; }
+.word-group-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--yellow-dark); transition: width 0.3s; }
+.word-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.word-tiles li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; background: #fffaf0; border-radius: 16px; }
+.panel-text { flex: 1; min-width: 0; }
+/* The sticker circle: the word's sticker, or a dashed + to give it one */
+.sticker-btn {
+  flex: none;
   display: grid;
-  gap: 8px;
-  flex: 1 1 auto;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  margin: 12px 0 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  list-style: none;
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  background: #fff3bf;
+  font-size: 1.4rem;
+  line-height: 1;
 }
-.panel-list li {
-  display: grid;
-  grid-template-columns: 2ch 1fr auto auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  background: var(--bg);
-  border-radius: 14px;
+.sticker-btn.empty { border: 2px dashed #e0d3b4; background: transparent; color: #b8a888; font-size: 1.2rem; font-weight: 700; }
+.sticker-btn:disabled { opacity: 0.4; cursor: default; }
+.sticker-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+/* What was just done, at the bottom of the Grown-up Corner for a moment */
+.gc-toast {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  translate: -50% 12px;
+  pointer-events: none;
+  transition: opacity 0.2s, translate 0.2s;
 }
+.gc-toast.show { opacity: 1; translate: -50% 0; }
 .voice-section { margin: 12px 0 16px; padding-bottom: 12px; border-bottom: 2px solid #f1f3f5; }
 .voice-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; margin-bottom: 6px; }
 .voice-row label { font-weight: 700; }
@@ -1258,10 +1290,8 @@ html.calm *, html.calm *::before, html.calm *::after {
   background: #fff;
 }
 
-.panel-word { display: flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 700; }
-.panel-list li.off { background: #f1f3f5; }
-.panel-list li.off .panel-word, .panel-list li.off .panel-heard { color: #adb5bd; }
-.panel-list li.off .chip { opacity: 0.5; }
+.panel-word { display: flex; align-items: center; gap: 6px; font-size: 1.5rem; font-weight: 700; line-height: 1.15; }
+.word-tiles li.off .panel-word, .word-tiles li.off .panel-heard { color: #c4c8cc; }
 
 /* on/off switch for each word */
 .word-switch {
@@ -1293,10 +1323,7 @@ html.calm *, html.calm *::before, html.calm *::after {
 .word-switch:checked::before { translate: 18px 0; }
 .word-switch:disabled { opacity: 0.5; cursor: default; }
 .word-switch:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.panel-heard { color: #555; white-space: nowrap; }
-.panel-num { color: #a08c6c; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.panel-list li.off .panel-num { color: #ced4da; }
-.panel-list .chip { white-space: nowrap; }
+.panel-heard { display: block; color: #7a7064; font-size: 0.85rem; line-height: 1.25; }
 .chip { padding: 6px 14px; background: #fff; border: 2px solid #ced4da; border-radius: 999px; }
 .chip.on { background: #fff3bf; border-color: var(--yellow-dark); }
 
@@ -1486,7 +1513,6 @@ html.calm *, html.calm *::before, html.calm *::after {
 #page-settings { max-width: 760px; }
 #page-guide { max-width: 860px; }
 .grownup-page .panel-tip { color: #6b6155; }
-.panel-list li { background: var(--bg); }
 .voice-section, .setting-row, .setting-block { border-bottom: 2px dashed var(--dots); }
 /* Settings: the same space above and below every dotted line, and room under Save and Load's pressing edge */
 .grownup-page .voice-section { margin: 0; padding-bottom: var(--line-space-small); }
@@ -1592,8 +1618,9 @@ html.calm *, html.calm *::before, html.calm *::after {
   .panel h2 { font-size: 1.5rem; }
   .panel-tip { font-size: 0.85rem; }
   .voice-section { margin: 8px 0 10px; padding-bottom: 8px; }
-  .panel-list { grid-template-columns: 1fr; margin-top: 10px; gap: 6px; }
-  .panel-list li { padding: 4px 10px; gap: 8px; }
+  .panel-list { margin-top: 10px; }
+  .word-tiles { grid-template-columns: 1fr; gap: 6px; }
+  .word-tiles li { min-height: 56px; padding: 6px 12px; gap: 10px; }
   .panel-word { font-size: 1.3rem; }
   .panel-actions button { padding: 12px 16px; font-size: 1rem; }
   .guide-body h4 { margin-top: 14px; font-size: 1.05rem; }

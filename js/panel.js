@@ -8,7 +8,7 @@ const WORD_FILTERS = {
   all: { label: 'All', test: () => true },
   starred: { label: '⭐ Has a star', test: (word) => stats(word).known },
   learning: { label: 'Learning', test: (word) => !stats(word).known && !state.offWords.has(word) },
-  practice: { label: '🧡 Needs practice', test: (word) => !state.offWords.has(word) && practiceNeed(word) !== null },
+  practice: { label: '🔁 Needs practice', test: (word) => !state.offWords.has(word) && practiceNeed(word) !== null },
   off: { label: 'Turned off', test: (word) => state.offWords.has(word) },
 };
 let wordFilter = 'all';
@@ -132,7 +132,7 @@ function renderPracticeList() {
   els.practiceEmpty.hidden = needs.length > 0;
   const more = needs.length - PRACTICE_SHOW;
   els.practiceMore.hidden = more <= 0;
-  els.practiceMore.textContent = `And ${more} more, marked 🧡 on the Words page.`;
+  els.practiceMore.textContent = `And ${more} more, marked 🔁 on the Words page.`;
   els.practiceStart.hidden = needs.length === 0;
   renderPracticeTip(needs.slice(0, 2).map((need) => need.word));
   els.practiceList.replaceChildren(...needs.slice(0, PRACTICE_SHOW).map((need) => {
@@ -190,40 +190,83 @@ function renderWordsPage() {
   }));
   const words = state.allWords.filter(WORD_FILTERS[wordFilter].test);
   els.panelListEmpty.hidden = words.length > 0;
-  els.panelList.replaceChildren(...words.map((word) => {
-    const s = stats(word);
-    const isOn = !state.offWords.has(word);
-    const row = document.createElement('li');
-    row.classList.toggle('off', !isOn);
-    // Its place in the learning order, which stays the same when the list is filtered
-    const number = make('span', 'panel-num', String(state.allWords.indexOf(word) + 1));
-    // The switch, at the end of the row, turns a word on or off for practice; at least one word always stays on.
-    // The word is its label, so tapping the word flips it too.
-    const name = make('label', 'panel-word');
-    const toggle = document.createElement('input');
-    toggle.type = 'checkbox';
-    toggle.id = `word-switch-${number.textContent}`;
-    name.htmlFor = toggle.id;
-    toggle.className = 'word-switch';
-    toggle.setAttribute('role', 'switch');
-    toggle.checked = isOn;
-    toggle.disabled = isOn && state.words.length === 1;
-    toggle.addEventListener('change', () => {
-      setWordOn(word, toggle.checked);
-      renderPanel();
-    });
-    name.append(word);
-    if (isOn && practiceNeed(word)) name.append(make('span', 'practice-mark', '🧡'));
-    const heard = make('span', 'panel-heard', s.heard ? `heard ${s.heard}×` : 'not yet');
-    const chip = make('button', `chip${s.known ? ' on' : ''}`, s.known ? `${stickerFor(word)} Sticker` : 'No sticker');
-    chip.disabled = !isOn;
-    chip.addEventListener('click', () => {
-      setKnown(word, !s.known, true);
-      renderPanel();
-    });
-    row.append(number, name, heard, chip, toggle);
-    return row;
-  }));
+  // Groups of WORD_GROUP_SIZE in learning order, each with how many of its words have a star: a goal to work through.
+  // A filter keeps the groups, showing only their matching words, and the count is always the whole group's.
+  const groups = [];
+  for (let start = 0; start < state.allWords.length; start += WORD_GROUP_SIZE) {
+    const all = state.allWords.slice(start, start + WORD_GROUP_SIZE);
+    const shown = all.filter((word) => words.includes(word));
+    if (shown.length) groups.push(renderWordGroup(start, all, shown));
+  }
+  els.panelList.replaceChildren(...groups);
+}
+
+function renderWordGroup(start, all, shown) {
+  const group = make('section', 'word-group');
+  const head = make('div', 'word-group-head');
+  const end = start + all.length;
+  const title = make('h4', 'word-group-title', all.length === 1 ? `Word ${start + 1}` : `Words ${start + 1}–${end}`);
+  const stars = all.filter((word) => stats(word).known).length;
+  const bar = make('span', 'word-group-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  bar.append(make('span'));
+  bar.firstChild.style.width = `${(stars / all.length) * 100}%`;
+  const goal = make('span', 'word-group-goal');
+  goal.append(bar, `⭐ ${stars} of ${all.length}`);
+  head.append(title, make('span', 'word-group-line'), goal);
+  const list = make('ul', 'word-tiles');
+  list.append(...shown.map(renderWordRow));
+  group.append(head, list);
+  return group;
+}
+
+// One word: the word with how often it was heard, its sticker circle, and its switch. The circle shows the word's
+// sticker, or a dashed + to give it one. The switch turns the word on or off for practice; at least one word always
+// stays on. The word is the switch's label, so tapping the word flips it too. Both say what they did, for a moment.
+function renderWordRow(word) {
+  const s = stats(word);
+  const isOn = !state.offWords.has(word);
+  const row = document.createElement('li');
+  row.classList.toggle('off', !isOn);
+  const name = make('label', 'panel-word');
+  const toggle = document.createElement('input');
+  toggle.type = 'checkbox';
+  toggle.id = `word-switch-${state.allWords.indexOf(word) + 1}`;
+  name.htmlFor = toggle.id;
+  toggle.className = 'word-switch';
+  toggle.setAttribute('role', 'switch');
+  toggle.checked = isOn;
+  toggle.disabled = isOn && state.words.length === 1;
+  toggle.addEventListener('change', () => {
+    setWordOn(word, toggle.checked);
+    renderPanel();
+    showCornerMessage(toggle.checked ? `“${word}” is back on` : `“${word}” is off: it's skipped in practice`);
+  });
+  name.append(word);
+  if (isOn && practiceNeed(word)) name.append(make('span', 'practice-mark', '🔁'));
+  const text = make('div', 'panel-text');
+  text.append(name, make('span', 'panel-heard', s.heard ? `heard ${s.heard}×` : 'not heard yet'));
+  const sticker = s.known ? stickerFor(word) : '';
+  const circle = make('button', `sticker-btn${s.known ? '' : ' empty'}`, s.known ? sticker : '+');
+  circle.setAttribute('aria-label', s.known ? `Take away the ${sticker} sticker from ${word}` : `Give ${word} a sticker`);
+  circle.disabled = !isOn;
+  circle.addEventListener('click', () => {
+    const had = s.known; // stats() is the saved record itself, so setKnown changes it
+    setKnown(word, !had, true);
+    renderPanel();
+    showCornerMessage(had ? `Took the ${sticker} sticker away from “${word}”` : `Gave “${word}” the ${stickerFor(word)} sticker`);
+  });
+  row.append(text, circle, toggle);
+  return row;
+}
+
+// A short message at the bottom of the Grown-up Corner, saying what was just done; a new one replaces it
+let cornerMessageTimer = null;
+function showCornerMessage(text) {
+  els.gcToast.textContent = text;
+  els.gcToast.classList.add('show');
+  clearTimeout(cornerMessageTimer);
+  cornerMessageTimer = setTimeout(() => els.gcToast.classList.remove('show'), CORNER_MESSAGE_MS);
 }
 
 // The sound effects and Calmer animations switches. On a device set to reduce motion, calmer is always on.
