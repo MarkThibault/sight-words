@@ -48,7 +48,6 @@ test('the Words page numbers the words in learning order, with each switch at th
 });
 
 test('the tabs work as tabs: linked to their pages, and the arrow keys move between them', async ({ page }) => {
-  test.skip(isPhone(page), 'phones use the ☰ menu instead of tabs');
   await openApp(page);
   await openGrownupCorner(page);
 
@@ -78,39 +77,32 @@ test('the tabs work as tabs: linked to their pages, and the arrow keys move betw
   await expect(page.locator('.gc-tab[tabindex="0"]')).toHaveAttribute('data-page', 'guide');
 });
 
-test('phones switch pages from ☰ and show the page name; tablets use the tabs', async ({ page }) => {
+test('every screen switches pages with the tabs, which fit without scrolling sideways, and there are no page titles', async ({ page }) => {
   await openApp(page);
   await openGrownupCorner(page);
+  await expect(page.locator('.gc-tabs')).toBeVisible();
+  await expect(page.locator('#gc-menu-btn')).toHaveCount(0); // no ☰ menu on phones any more
+  await expect(page.locator('#gc-page-title')).toHaveCount(0); // the white tab shows the page
 
-  if (!isPhone(page)) {
-    await expect(page.locator('.gc-tabs')).toBeVisible();
-    await expect(page.locator('#gc-menu-btn')).toBeHidden();
-    await expect(page.locator('#gc-page-title')).toBeHidden();
-    await openCornerPage(page, 'settings');
-    await expect(page.locator('.gc-tab[data-page="settings"]')).toHaveAttribute('aria-selected', 'true');
-    return;
+  // All four tabs fit on the screen, down to a narrow 320 px phone
+  const fits = () => page.evaluate(() => {
+    const track = document.querySelector('.gc-tabs');
+    return track.scrollWidth <= track.clientWidth
+      && [...track.querySelectorAll('.gc-tab')].every((tab) => {
+        const box = tab.getBoundingClientRect();
+        return box.left >= 0 && box.right <= innerWidth;
+      });
+  });
+  expect(await fits()).toBe(true);
+  if (isPhone(page)) {
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect(await fits()).toBe(true);
   }
 
-  await expect(page.locator('.gc-tabs')).toBeHidden();
-  await expect(page.locator('#gc-page-title')).toHaveText(/Progress/);
-
-  // A tap outside the menu closes it, and so does back, leaving the corner open
-  await page.locator('#gc-menu-btn').click();
-  await expect(page.locator('#gc-menu')).toBeVisible();
-  await page.locator('#page-progress').click();
-  await expect(page.locator('#gc-menu')).toBeHidden();
-  await page.locator('#gc-menu-btn').click();
-  await page.goBack({ waitUntil: 'commit' });
-  await expect(page.locator('#gc-menu')).toBeHidden();
-  await expect(page.locator('#parent-panel')).toBeVisible();
-
-  // Picking a page shows it and its name, and closes the menu
+  // A tab shows its page, and back then closes the corner
   await openCornerPage(page, 'guide');
-  await expect(page.locator('#gc-page-title')).toHaveText(/Guide/);
-  await expect(page.locator('#gc-menu')).toBeHidden();
+  await expect(page.locator('.gc-tab[data-page="guide"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('#page-progress')).toBeHidden();
-
-  // Then back closes the corner
   await page.goBack({ waitUntil: 'commit' });
   await expect(page.locator('#parent-panel')).toBeHidden();
 });

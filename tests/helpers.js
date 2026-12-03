@@ -88,14 +88,9 @@ async function openGrownupCorner(page, pageName) {
   if (pageName) await openCornerPage(page, pageName);
 }
 
-// Goes to one of the Grown-up corner's pages: with its tab on a tablet, or from the ☰ menu on a phone.
+// Goes to one of the Grown-up corner's pages with its tab.
 async function openCornerPage(page, pageName) {
-  if (await page.locator('#gc-menu-btn').isVisible()) {
-    await page.locator('#gc-menu-btn').click();
-    await page.locator(`.gc-menu-item[data-page="${pageName}"]`).click();
-  } else {
-    await page.locator(`.gc-tab[data-page="${pageName}"]`).click();
-  }
+  await page.locator(`.gc-tab[data-page="${pageName}"]`).click();
   await base.expect(page.locator(`#page-${pageName}`)).toBeVisible();
 }
 

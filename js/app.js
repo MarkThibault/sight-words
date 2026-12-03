@@ -75,7 +75,6 @@ async function init() {
   els.resetYes.addEventListener('click', confirmReset);
   els.panel.querySelectorAll('[data-page]:is(button)').forEach((btn) => btn.addEventListener('click', () => showPanelPage(btn.dataset.page)));
   els.panel.querySelector('.gc-tabs').addEventListener('keydown', moveTab);
-  els.panelMenuBtn.addEventListener('click', togglePanelMenu);
   els.practiceStart.addEventListener('click', showHandoff);
   els.handoffGo.addEventListener('click', startPracticeRound);
   els.handoffCancel.addEventListener('click', () => els.handoff.close());
@@ -89,12 +88,6 @@ async function init() {
   els.calmSwitch.addEventListener('change', () => setCalmAnimations(els.calmSwitch.checked));
   els.weekPrev.addEventListener('click', () => showWeek(1));
   els.weekNext.addEventListener('click', () => showWeek(0));
-  els.panelMenu.addEventListener('close', () => els.panelMenuBtn.setAttribute('aria-expanded', 'false'));
-  // a tap anywhere outside the ☰ menu closes it, and the menu goes when a phone turns wide enough for the tabs
-  els.panel.addEventListener('click', (e) => {
-    if (els.panelMenu.open && !els.panelMenu.contains(e.target) && !els.panelMenuBtn.contains(e.target)) els.panelMenu.close();
-  });
-  matchMedia(PHONE_CORNER_QUERY).addEventListener('change', () => els.panelMenu.close());
   els.grownupTipOk.addEventListener('click', hideGrownupTip);
 
   // Words are sized to fit their card, and stickers placed around the title and buttons, so both are measured again
