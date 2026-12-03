@@ -1238,10 +1238,10 @@ html.calm *, html.calm *::before, html.calm *::after {
 }
 .panel-list li {
   display: grid;
-  grid-template-columns: 2ch 1fr auto auto auto;
+  grid-template-columns: 3rem 1fr auto auto auto;
   align-items: center;
   gap: 12px;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 0;
   background: var(--bg);
   border-radius: 14px;
 }
@@ -1294,8 +1294,18 @@ html.calm *, html.calm *::before, html.calm *::after {
 .word-switch:disabled { opacity: 0.5; cursor: default; }
 .word-switch:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .panel-heard { color: #555; white-space: nowrap; }
-.panel-num { color: #a08c6c; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
-.panel-list li.off .panel-num { color: #ced4da; }
+/* The number: centered in its own column at the start of the row, with a thin line before the word */
+.panel-num {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  margin: -8px 0;
+  border-right: 2px solid #f0d98a;
+  color: #a08c6c;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.panel-list li.off .panel-num { color: #ced4da; border-color: #dee2e6; }
 .panel-list .chip { white-space: nowrap; }
 .chip { padding: 6px 14px; background: #fff; border: 2px solid #ced4da; border-radius: 999px; }
 .chip.on { background: #fff3bf; border-color: var(--yellow-dark); }
@@ -1592,7 +1602,8 @@ html.calm *, html.calm *::before, html.calm *::after {
   .panel-tip { font-size: 0.85rem; }
   .voice-section { margin: 8px 0 10px; padding-bottom: 8px; }
   .panel-list { grid-template-columns: 1fr; margin-top: 10px; gap: 6px; }
-  .panel-list li { padding: 4px 10px; gap: 8px; }
+  .panel-list li { grid-template-columns: 2.6rem 1fr auto auto auto; padding: 4px 10px 4px 0; gap: 8px; }
+  .panel-num { margin: -4px 0; }
   .panel-word { font-size: 1.3rem; }
   .panel-actions button { padding: 12px 16px; font-size: 1rem; }
   .guide-body h4 { margin-top: 14px; font-size: 1.05rem; }

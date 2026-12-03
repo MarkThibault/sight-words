@@ -47,6 +47,27 @@ test('the Words page numbers the words in learning order, with each switch at th
   expect(fits).toBe(true);
 });
 
+test('each number on the Words page has even space around it, and a line between it and its word', async ({ page }) => {
+  await openApp(page);
+  await openGrownupCorner(page, 'words');
+  const rows = await page.locator('#panel-list li').evaluateAll((items) => items.map((li) => {
+    const num = li.querySelector('.panel-num');
+    const range = document.createRange();
+    range.selectNodeContents(num);
+    const text = range.getBoundingClientRect();
+    const row = li.getBoundingClientRect();
+    const cell = num.getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(num).borderRightWidth);
+    const word = li.querySelector('.panel-word').getBoundingClientRect();
+    return { before: text.left - row.left, after: cell.right - line - text.right, line, lineToWord: word.left - cell.right };
+  }));
+  for (const { before, after, line, lineToWord } of rows) {
+    expect(Math.abs(before - after)).toBeLessThanOrEqual(1.5); // the same space on each side of the number
+    expect(line).toBeGreaterThanOrEqual(2); // a thin line after it
+    expect(lineToWord).toBeGreaterThanOrEqual(8); // and room before the word
+  }
+});
+
 test('the tabs work as tabs: linked to their pages, and the arrow keys move between them', async ({ page }) => {
   await openApp(page);
   await openGrownupCorner(page);
