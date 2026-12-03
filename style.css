@@ -204,8 +204,6 @@ h1 {
 .set-sticker:not(.earned) > span, .thumb-sticker:not(.earned) > span { filter: brightness(0); opacity: 0.25; }
 /* the scene the set unlocks */
 .star-scene { flex: none; width: 30px; height: 30px; display: grid; place-items: center; font-size: 18px; line-height: 1; border: 2px dashed var(--yellow-dark); border-radius: 8px; filter: grayscale(0.4); opacity: 0.75; }
-/* always reachable, even under dragged stickers */
-.trophy-meter { z-index: 4; cursor: pointer; pointer-events: auto; }
 .home-medal { flex: none; }
 .home-medal.waiting { filter: saturate(0.6); opacity: 0.4; }
 .trophy-count { font-variant-numeric: tabular-nums; }

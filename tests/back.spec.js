@@ -32,13 +32,6 @@ test('back from a reading round or either game goes home, and back on the home s
 
 test('back closes a pop-up and stays on the home screen', async ({ page }) => {
   await openApp(page);
-  await page.locator('#trophy-meter').click();
-  await expect(page.locator('#trophy-panel')).toBeVisible();
-  await back(page);
-  await expect(page.locator('#trophy-panel')).toBeHidden();
-  await expect(page.locator('#home')).toBeVisible();
-  expect(await appEntry(page)).toBeNull();
-
   await openGrownupCorner(page);
   await back(page);
   await expect(page.locator('#parent-panel')).toBeHidden();
@@ -69,11 +62,10 @@ test('closing things with their own buttons, or by themselves, leaves no extra b
   // 🏠 out of a round
   await page.locator('#start-btn').click();
   await page.locator('#home-btn').click();
-  // The ✕ on a pop-up
-  await page.locator('#trophy-meter').click();
-  await page.locator('#trophy-close').click();
-  // Sticker play on and off with its switch
+  // Sticker play on and off with its switch, and the ✕ on a pop-up in between
   await page.locator('#play-toggle').click();
+  await page.locator('#trophy-btn').click();
+  await page.locator('#trophy-close').click();
   await page.locator('#play-toggle').click();
   await page.waitForTimeout(100);
   expect(await appEntry(page)).toBeNull();

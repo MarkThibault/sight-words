@@ -101,17 +101,18 @@
     </div>
     <div class="home-footer">
       <!-- Two matching pills that fill from the left. Stars: the sticker set being collected and the scene it unlocks.
-           Trophies: medals toward the next trophy, and how many trophies so far (it opens My Trophies). -->
+           Trophies: medals toward the next trophy, and how many trophies so far. They only show progress: My Trophies
+           opens from 🏆 in sticker play. -->
       <div class="home-counts">
         <div id="star-count" class="count-pill star-count" role="img">
           <span aria-hidden="true">⭐</span>
           <span id="star-set" class="star-set" aria-hidden="true"></span>
           <span id="star-scene" class="star-scene" aria-hidden="true"></span>
         </div>
-        <button id="trophy-meter" class="count-pill trophy-meter" title="My trophies">
-          <span id="home-medal" class="home-medal">🏅</span>
-          <span id="trophy-count" class="trophy-count"></span>
-        </button>
+        <div id="trophy-meter" class="count-pill trophy-meter" role="img">
+          <span id="home-medal" class="home-medal" aria-hidden="true">🏅</span>
+          <span id="trophy-count" class="trophy-count" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="update-status">
         <button id="update-btn" class="update-btn" aria-label="Update to latest version" hidden>Update<span class="update-btn-more"> to latest version</span></button>
@@ -348,7 +349,7 @@
           <p>Stickers come in themed sets of <span data-number="setSize"></span>. The star pill at the bottom of the home screen shows the set being collected, and finishing it unlocks a new scene behind the stickers, like the beach or outer space. Once the first scene is earned, <b>🖼️</b> in the sticker corner switches between them.</p>
           <h4>Medals and trophies</h4>
           <p>Finishing a game of <b>Listen &amp; tap</b> or <b>Build the word</b> earns a medal: bronze just for finishing, silver for <span data-number="silver"></span>% of the points, and gold for every word right the first time. A game left partway earns nothing. After two games of the same kind in a row, that game waits until your child plays the other game or a reading round, so medals come from a mix of play.</p>
-          <p>Each medal fills the trophy pill at the bottom of the home screen: 1 for bronze, 2 for silver and 3 for gold. Every <span data-number="medalsPerTrophy"></span> earns a trophy, and each trophy lets your child pick a prize sticker for the board, with a 🏆 tag instead of a word. Tap the trophy pill (or <b>🏆</b> in the sticker corner) to see them all, or to pick a prize saved for later.</p>
+          <p>Each medal fills the trophy pill at the bottom of the home screen: 1 for bronze, 2 for silver and 3 for gold. Every <span data-number="medalsPerTrophy"></span> earns a trophy, and each trophy lets your child pick a prize sticker for the board, with a 🏆 tag instead of a word. Tap <b>🏆</b> in the sticker corner to see them all, or to pick a prize saved for later.</p>
           <h4>⚙️ Settings</h4>
           <p>The <b>Settings</b> page chooses the voice, turns the little sound effects off (words are still spoken), and turns on <b>Calmer animations</b>, so stickers and medals appear without flying and there's no confetti. Calmer animations is always on when the device itself is set to reduce motion. These stay as they are after <b>Reset all progress</b>.</p>
           <h4>⬇️ Saving or moving progress</h4>
