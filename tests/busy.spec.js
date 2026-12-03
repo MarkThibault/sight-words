@@ -2,7 +2,7 @@
 // the 🐵/🙈 switch. Neither may interrupt sticker play, another screen, a pop-up or a "set complete!" celebration.
 'use strict';
 
-const { test, expect, WORDS, openApp } = require('./helpers');
+const { test, expect, WORDS, openApp, openGrownupCorner } = require('./helpers');
 
 // Offline play (and so real updates) is off on localhost, so the tests stand in a downloaded version that's
 // waiting, and ask the app what it does on being reopened (js/offline.js).
@@ -23,9 +23,9 @@ test('a waiting update installs on reopening only when nothing is in the way', a
   await expect(updateButton).toBeVisible();
 
   // A pop-up open
-  await page.locator('#trophy-meter').click();
+  await openGrownupCorner(page);
   expect(await reopenWithUpdateWaiting(page)).toBe(false);
-  await page.locator('#trophy-close').click();
+  await page.locator('#panel-close').click();
 
   // Another screen
   await page.locator('#start-btn').click();
@@ -42,22 +42,21 @@ test('a waiting update installs on reopening only when nothing is in the way', a
   await expect(page.locator('#app-version')).toHaveText('Updating…');
 });
 
-test('new stickers wait to fly in while My Trophies is open', async ({ page }) => {
+test('new stickers wait to fly in while a pop-up is open', async ({ page }) => {
   await openApp(page, { offWords: WORDS.slice(2) });
   await page.locator('#start-btn').click();
   await page.locator('#know-btn').click();
 
-  // Straight home and into My Trophies, before the new sticker takes off. Both taps happen in one step: as two
-  // separate clicks, a busy computer can take longer between them than the app waits (FLY_IN_DELAY_MS), and the
-  // sticker flies before My Trophies opens.
+  // Straight home and into the Grown-up Corner, before the new sticker takes off. Both happen in one step: its
+  // button needs a long press, longer than the app waits (FLY_IN_DELAY_MS), so the corner is opened directly.
   await page.evaluate(() => {
     els.homeBtn.click();
-    els.trophyMeter.click();
+    openPanel();
   });
-  await expect(page.locator('#trophy-panel')).toBeVisible();
+  await expect(page.locator('#parent-panel')).toBeVisible();
   await page.waitForTimeout(2500); // longer than a fly-in takes
   await expect(page.locator('body > .sticker.flying')).toHaveCount(0);
-  await page.locator('#trophy-close').click();
+  await page.locator('#panel-close').click();
   await expect(page.locator('#play-badge')).toBeHidden(); // still waiting for the next visit home
 
   // The next time the home screen shows, it flies in and the switch counts it

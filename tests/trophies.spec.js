@@ -69,7 +69,8 @@ test('"Later" saves the prize, and My Trophies offers it again', async ({ page }
   // The trophy pill glows, and the 🐵/🙈 switch counts the prize waiting inside it
   await expect(page.locator('#trophy-meter')).toHaveClass(/glow/);
   await expect(page.locator('#play-badge')).toHaveText('1');
-  await page.locator('#trophy-meter').click();
+  await page.locator('#play-toggle').click();
+  await page.locator('#trophy-btn').click();
   await expect(page.locator('#prize-btn')).toBeVisible();
   await page.locator('#prize-btn').click();
   await expect(page.locator('#prize-card')).toBeVisible();
@@ -81,7 +82,8 @@ test('once every sticker outside the sets is on the board, the prize grid offers
   const prizes = STICKER_EMOJI.map((emoji, i) => ({ emoji, at: 1_700_000_000_000 + i }));
   await openApp(page, { progress: { words: {}, medals: (prizes.length + 1) * MEDALS_PER_TROPHY, prizes } });
 
-  await page.locator('#trophy-meter').click();
+  await page.locator('#play-toggle').click();
+  await page.locator('#trophy-btn').click();
   await page.locator('#prize-btn').click();
   await expect(page.locator('#prize-card')).toBeVisible();
   expect(await page.locator('#prize-list .prize-choice').allTextContents()).toEqual(STICKER_EMOJI);
@@ -100,4 +102,20 @@ test('"Pick your prize!" waits while sticker play is on, then opens when it\'s s
   // Switching sticker play off brings it up
   await page.locator('#play-toggle').click();
   await expect(page.locator('#prize-card')).toBeVisible();
+});
+
+test('the star and trophy pills on the home screen only show progress: tapping them opens nothing', async ({ page }) => {
+  // With a prize waiting, so the trophy pill glows; My Trophies is reached from 🏆 in sticker play
+  await openApp(page, { progress: { words: {}, medals: MEDALS_PER_TROPHY, prizes: [] } });
+  await expect(page.locator('#trophy-meter')).toHaveClass(/glow/);
+  for (const pill of ['#star-count', '#trophy-meter']) {
+    await expect(page.locator(pill)).toHaveAttribute('role', 'img');
+    await page.locator(pill).click({ force: true });
+    await page.waitForTimeout(300);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  }
+  await page.locator('#play-toggle').click();
+  await page.locator('#trophy-btn').click();
+  await expect(page.locator('#trophy-panel')).toBeVisible();
+  await expect(page.locator('#prize-btn')).toBeVisible();
 });

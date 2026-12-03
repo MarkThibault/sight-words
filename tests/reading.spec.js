@@ -157,7 +157,8 @@ test('stars from an older save get their stickers as the app opens, and drawing 
   });
   await openGrownupCorner(page);
   await page.locator('#panel-close').click();
-  await page.locator('#trophy-meter').click();
+  // Opened directly: its 🏆 button is in sticker play, which this test leaves out
+  await page.evaluate(() => openTrophies());
   await page.locator('#trophy-close').click();
   expect(await page.evaluate(() => window.savesWhileLooking)).toEqual([]);
 });
