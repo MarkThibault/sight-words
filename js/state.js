@@ -22,7 +22,6 @@ const els = {
   prizeYes: $('prize-yes'), prizeBack: $('prize-back'),
   panel: $('parent-panel'), panelList: $('panel-list'), panelListEmpty: $('panel-list-empty'), wordFilters: $('word-filters'),
   panelClose: $('panel-close'), reset: $('reset-btn'), panelBody: $('gc-body'),
-  panelMenu: $('gc-menu'), panelMenuBtn: $('gc-menu-btn'), panelPageTitle: $('gc-page-title'),
   progressTiles: $('progress-tiles'), nextWords: $('next-words'),
   practiceList: $('practice-list'), practiceEmpty: $('practice-empty'), practiceMore: $('practice-more'),
   practiceTip: $('practice-tip'), practiceStart: $('practice-start'),

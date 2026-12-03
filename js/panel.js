@@ -2,10 +2,8 @@
 
 // Grown-up corner (press and hold the ⚙️ button): a full-screen page with four pages of its own. Progress (how it's
 // going and the next words), Words (per-word stickers and switches), Settings (voice and reset) and Guide.
-// Tablets switch pages with the tabs; phones with the ☰ menu, which shows the page's name in place of the tabs.
+// The tabs switch pages on every screen; on phones each tab's icon sits above its word, so all four fit.
 
-const PHONE_CORNER_QUERY = '(max-width: 600px)'; // matches the phone layout in style.css
-const PANEL_PAGES = { progress: '📊 Progress', words: '📝 Words', settings: '⚙️ Settings', guide: '📖 Guide' };
 const WORD_FILTERS = {
   all: { label: 'All', test: () => true },
   starred: { label: '⭐ Has a star', test: (word) => stats(word).known },
@@ -48,10 +46,7 @@ function showPanelPage(page) {
     tab.setAttribute('aria-selected', String(shown));
     tab.tabIndex = shown ? 0 : -1; // the Tab key goes to the page shown; the arrow keys move between tabs
   });
-  els.panel.querySelectorAll('.gc-menu-item').forEach((item) => item.classList.toggle('on', item.dataset.page === page));
-  els.panelPageTitle.textContent = PANEL_PAGES[page];
   els.panelBody.scrollTop = 0;
-  els.panelMenu.close();
 }
 
 // The arrow keys move along the tabs, round from the last to the first, and Home and End jump to the ends. As on
@@ -65,14 +60,6 @@ function moveTab(e) {
   const tab = tabs[(to + tabs.length) % tabs.length];
   showPanelPage(tab.dataset.page);
   tab.focus();
-}
-
-function togglePanelMenu() {
-  if (els.panelMenu.open) els.panelMenu.close();
-  else {
-    els.panelMenu.show();
-    els.panelMenuBtn.setAttribute('aria-expanded', 'true');
-  }
 }
 
 function renderPanel() {
