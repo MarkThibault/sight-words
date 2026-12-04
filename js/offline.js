@@ -7,13 +7,20 @@
 let swRegistration = null;
 let lastUpdateCheck = 0;
 let installingUpdate = false;
+let updateTookOver = false; // another window of the app installed the new version, so this page is running the old one
 
 function startOffline() {
   // Not on localhost, so edits show right away while working on the app. To test it, use http://127.0.0.1:8000.
   if (!('serviceWorker' in navigator) || location.protocol === 'file:' || location.hostname === 'localhost') return;
 
+  let hadVersion = Boolean(navigator.serviceWorker.controller); // the very first install has nothing to replace
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (installingUpdate) location.reload();
+    else if (hadVersion) { // another window installed the new version: a reload brings this page up to date
+      updateTookOver = true;
+      showUpdateStatus('ready');
+    }
+    hadVersion = true;
   });
 
   lastUpdateCheck = Date.now(); // loading the page has just checked
@@ -28,7 +35,7 @@ function startOffline() {
       // Back from another app partway through updating (phones pause a page in the background): finish it,
       // and if it doesn't reload by itself, reload anyway. A version still waiting then takes over as the page opens.
       if (installingUpdate) setTimeout(() => location.reload(), UPDATE_RELOAD_WAIT_MS);
-      else if (swRegistration.waiting) updateOnReopen();
+      else if (swRegistration.waiting || updateTookOver) updateOnReopen();
       else checkForUpdate();
     });
   }).catch((e) => console.warn('Offline play is not available.', e));
@@ -70,11 +77,17 @@ function updateOnReopen() {
   if (!homeIsBusy() && !state.playing) installUpdate(); // a sticker can only be dragged in sticker play
 }
 
+// With nothing waiting, the new version is already in charge (most likely another window installed it), so a reload is
+// all it takes. The button never does nothing.
 function installUpdate() {
-  const waiting = swRegistration && swRegistration.waiting;
-  if (!waiting || installingUpdate) return;
+  if (!swRegistration || installingUpdate) return;
+  const waiting = swRegistration.waiting;
   installingUpdate = true;
   fadeIntoUpdate(() => {
+    if (!waiting) {
+      location.reload();
+      return;
+    }
     waiting.postMessage('activate'); // the new version takes over, and 'controllerchange' reloads into it
     setTimeout(() => location.reload(), UPDATE_RELOAD_WAIT_MS);
   });

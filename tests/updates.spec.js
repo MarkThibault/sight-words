@@ -49,6 +49,7 @@ async function installApp(page) {
   await openApp(page, { progress, url: `http://127.0.0.1:${server.address().port}/` });
   await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30_000 });
   await expect(page.locator('#app-version')).toHaveText(`v${OLD}`);
+  await expect(page.locator('#update-btn')).toBeHidden(); // the first install has nothing to update
 }
 
 // How many pages of the app the browser has open, asked of the app's service worker. Any of its workers will do: it
@@ -121,4 +122,27 @@ test('a new version that finished downloading installs by itself when the app is
   await expect(reopened.locator('#app-version')).toHaveText(`v${NEW}`, { timeout: 15_000 });
   expect(await savedProgress(reopened)).toEqual(expect.objectContaining({ medals: 4 }));
   expect(errors, 'script errors on the reopened page').toEqual([]);
+});
+
+test('the Update button still updates after another window of the app has installed the new version', async ({ page, context }) => {
+  await installApp(page);
+  const other = await context.newPage(); // the app open twice, as a phone can keep it
+  await openApp(other, { progress, url: page.url() });
+  await other.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 30_000 });
+
+  server.version = NEW;
+  await page.evaluate(() => { lastUpdateCheck = 0; });
+  await page.locator('#start-btn').click();
+  await page.locator('#home-btn').click();
+  await expect(page.locator('#update-btn')).toBeVisible({ timeout: 30_000 });
+  await expect(other.locator('#update-btn')).toBeVisible({ timeout: 30_000 });
+
+  // The other window installs it, so nothing is waiting any more, but this page's button is still on offer
+  await other.locator('#update-btn').click();
+  await expect(other.locator('#app-version')).toHaveText(`v${NEW}`, { timeout: 15_000 });
+  await expect(page.locator('#update-btn')).toBeVisible();
+
+  await page.locator('#update-btn').click();
+  await expect(page.locator('#app-version')).toHaveText(`v${NEW}`, { timeout: 15_000 });
+  expect(await page.evaluate(() => APP_VERSION)).toBe(NEW);
 });

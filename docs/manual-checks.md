@@ -34,3 +34,7 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 
 - [ ] T: medals, trophies and picking a prize sticker.
 - [ ] T: the sticker hub: stickers waiting in the 🐵/🙈 switch, the "New!" tag, and the set-complete card shrinking into the switch.
+
+## Updates
+
+- [ ] I (phone): with the app left open in the background after a new version is merged, switch back to it. **Update** either installs by itself or, when tapped, shows "Updating…" and comes back on the new version. It never sits there doing nothing.
