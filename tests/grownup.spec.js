@@ -160,6 +160,29 @@ test('every screen switches pages with the tabs, which fit without scrolling sid
   await expect(page.locator('#parent-panel')).toBeHidden();
 });
 
+test('on a big screen, the Corner sits in a centered column no wider than the recorder page', async ({ page }) => {
+  test.skip(isPhone(page), 'a desktop size');
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openApp(page, { progress: { words: starred(WORDS.slice(0, 3)) } });
+  await openGrownupCorner(page);
+  const MAX = 900; // the recorder page's width (recorder.css)
+  for (const name of ['progress', 'words', 'settings', 'guide']) {
+    await openCornerPage(page, name);
+    const box = await page.evaluate((n) => {
+      const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+      return { title: rect('#parent-panel h2'), back: rect('#parent-panel .gc-back'), tabs: rect('#parent-panel .gc-tabs'),
+        page: rect(`#page-${n}`), width: innerWidth };
+    }, name);
+    const left = box.title.left;
+    const right = box.back.right;
+    expect(right - left, name).toBeLessThanOrEqual(MAX + 1);
+    expect(Math.abs(left - (box.width - right)), `${name}: centered`).toBeLessThanOrEqual(2);
+    expect(Math.abs(box.tabs.left - left), `${name}: tabs line up`).toBeLessThanOrEqual(1);
+    expect(Math.abs(box.page.left - left), `${name}: page lines up`).toBeLessThanOrEqual(1);
+    expect(box.page.right, name).toBeLessThanOrEqual(right + 1);
+  }
+});
+
 test('Reset all progress asks in a pop-up over the Settings page, which Keep everything or back closes', async ({ page }) => {
   await openApp(page, { progress: { words: starred(WORDS.slice(0, 2)) } });
   await openGrownupCorner(page, 'settings');

@@ -1530,6 +1530,16 @@ html.calm *, html.calm *::before, html.calm *::after {
   .gc-tab-icon { font-size: 1.3rem; }
 }
 .gc-body { padding-top: 12px; }
+/* Big screens: the header, tabs and page sit in one centered column as wide as the recorder page (recorder.css),
+   with the dots on either side. The page still scrolls from anywhere across the screen. Phones keep their own layout. */
+.panel.grownup-page {
+  --gc-width: 900px;
+  --gc-side: max(22px, env(safe-area-inset-left), env(safe-area-inset-right), calc((100% - var(--gc-width)) / 2));
+}
+@media (min-width: 601px) {
+  .gc-head, .gc-body { padding-left: var(--gc-side); padding-right: var(--gc-side); }
+  .gc-tabs { margin-left: var(--gc-side); max-width: calc(100% - 2 * var(--gc-side)); }
+}
 
 /* White cards with a yellow edge, like the word card. Words, Settings and the Guide are each one big card.
    A soft shadow, not the solid edge the buttons have, so cards don't look like something to tap. */
