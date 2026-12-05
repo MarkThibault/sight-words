@@ -43,3 +43,22 @@ test('a new scene is tagged until the tray is opened, and picking one changes th
   await expect(page.locator('#home')).toHaveAttribute('data-bg', 'dots');
   expect((await savedProgress(page)).scene).toBeUndefined();
 });
+
+test('there are enough sticker sets for every word, each with its own stickers and background', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const { STICKER_EMOJI } = require('./helpers');
+  expect(STICKER_SETS.length * SET_SIZE).toBeGreaterThanOrEqual(WORDS.length);
+
+  const setStickers = STICKER_SETS.flatMap((set) => set.stickers);
+  expect(new Set(setStickers).size).toBe(setStickers.length); // no sticker in two sets
+  for (const set of STICKER_SETS) {
+    expect(set.stickers, set.id).toHaveLength(SET_SIZE);
+    // never a prize sticker, and the scene's own icon and emoji are never mistaken for a sticker
+    for (const sticker of set.stickers) expect(STICKER_EMOJI, `${set.id}: ${sticker}`).not.toContain(sticker);
+    for (const emoji of [set.icon, ...set.decor.map(([e]) => e)]) expect(setStickers, `${set.id}: ${emoji}`).not.toContain(emoji);
+  }
+
+  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
+  for (const set of STICKER_SETS) expect(css, set.id).toContain(`[data-bg="${set.id}"]`);
+});

@@ -73,3 +73,34 @@ test('Check-up plays only words with a star, the ones not seen for the longest',
   }
   await expect(page.locator('#sticker-hint')).toContainText('You checked 10 words!', { timeout: 15_000 });
 });
+
+// The approved 100-word learning order, ten words a line (the Words page's groups of ten)
+const APPROVED = `I a the can see is my to we and
+  up you it like go he on said at me
+  of was do yes for his all be are with as
+  in look they not come big she that here
+  one run have what play this no down jump there
+  get two out red make from help little good where
+  am but yellow who eat into saw three now came
+  your will blue funny her say did want so under
+  find four him ride away black too went our please
+  had white new or ran when brown by were soon`.split(/\s+/);
+
+test('all 100 words are in, in the approved learning order', () => {
+  expect(APPROVED).toHaveLength(100);
+  expect(WORDS).toEqual(APPROVED);
+  expect(new Set(WORDS).size).toBe(WORDS.length); // no word twice
+});
+
+test('every word has its sound parts, so it has Sound it out and can be used in Build the word', () => {
+  const fs = require('fs');
+  const path = require('path');
+  const vm = require('vm');
+  const { WORD_PARTS, SOUNDS } = vm.runInNewContext(
+    `${fs.readFileSync(path.join(__dirname, '..', 'js', 'phonics.js'), 'utf8')};({ WORD_PARTS, SOUNDS })`);
+  for (const word of WORDS) {
+    expect(WORD_PARTS[word], word).toBeTruthy();
+    expect(WORD_PARTS[word].map(([letters]) => letters).join(''), word).toBe(word); // the parts spell the word
+    for (const [, id] of WORD_PARTS[word]) expect(SOUNDS[id], `${word}: ${id}`).toBeTruthy();
+  }
+});

@@ -805,6 +805,40 @@ h1 {
   radial-gradient(#a5d8ff 3px, transparent 3.5px) 35px 35px / 70px 70px,
   radial-gradient(#ffec99 2.5px, transparent 3px) 17px 50px / 70px 70px,
   #fdf6ff; }
+[data-bg="snow"] { background:
+  radial-gradient(#fff 2px, transparent 2.5px) 0 0 / 44px 44px,
+  radial-gradient(#fff 1.5px, transparent 2px) 22px 22px / 44px 44px,
+  linear-gradient(#e7f5ff 0 70%, #f8f9fa 70% 100%); }
+[data-bg="pond"] { background:
+  radial-gradient(ellipse 40px 6px at 50% 50%, rgba(255, 255, 255, 0.7), transparent 70%) 0 0 / 160px 70px,
+  linear-gradient(#eef9ff 0 50%, #d8f2e3 50% 58%, #cdebf3 58% 100%); }
+[data-bg="town"] { background: linear-gradient(#e7f5ff 0 64%, #e9ecef 64% 72%, #dee2e6 72% 100%); }
+[data-bg="camp"] { background:
+  radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 52px 52px,
+  linear-gradient(#e5f0ff 0 58%, #dcefd2 58% 100%); }
+[data-bg="music"] { background:
+  radial-gradient(#e5dbff 3px, transparent 3.5px) 0 0 / 64px 64px,
+  linear-gradient(#f8f0fc, #f3f0ff); }
+[data-bg="castle"] { background:
+  radial-gradient(#fff 1.6px, transparent 2.2px) 0 0 / 50px 50px,
+  linear-gradient(#fce4f2 0 62%, #e3f6d8 62% 100%); }
+[data-bg="breakfast"] { background:
+  repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 30px, transparent 30px 60px),
+  repeating-linear-gradient(0deg, rgba(255, 201, 201, 0.35) 0 30px, transparent 30px 60px),
+  #fff8f0; }
+[data-bg="sports"] { background: linear-gradient(#e7f5ff 0 45%, #d3f0c2 45% 100%); }
+[data-bg="sky"] { background: linear-gradient(#d0ebff, #e7f5ff 70%, #f1f8ff); }
+[data-bg="desert"] { background: linear-gradient(#fff4e0 0 60%, #ffe8c2 60% 100%); }
+[data-bg="fair"] { background:
+  repeating-linear-gradient(90deg, #fff0f0 0 40px, #fff9db 40px 80px); }
+[data-bg="picnic"] { background:
+  repeating-linear-gradient(90deg, rgba(255, 168, 168, 0.25) 0 24px, transparent 24px 48px),
+  repeating-linear-gradient(0deg, rgba(255, 168, 168, 0.25) 0 24px, transparent 24px 48px),
+  linear-gradient(#e7f5ff 0 40%, #e3f6d8 40% 100%); }
+/* a soft dusk, not a dark sky, so the cream panel and sticker tags stay easy to read */
+[data-bg="night"] { background:
+  radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 40px 40px,
+  linear-gradient(#dbe4ff, #e5dbff 70%, #f3f0ff); }
 /* the dots on the home screen come from the page behind it */
 #home[data-bg="dots"] { background: none; }
 
