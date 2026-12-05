@@ -38,3 +38,8 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 ## Updates
 
 - [ ] I (phone): with the app left open in the background after a new version is merged, switch back to it. **Update** either installs by itself or, when tapped, shows "Updating…" and comes back on the new version. It never sits there doing nothing.
+
+## All 100 words
+
+- [ ] T: play the new words (32–100) once each and listen: each word's recording, and Sound it out on a few (*one*, *two*, *who*, *little*, *please*, *our*), including the new "wuh" sound in *one*.
+- [ ] T: the 11 new scenes (Busy Town to Night Sky) look soft and light, and the cream panel and sticker tags stay easy to read on each. The 🖼️ tray fits all 20.
