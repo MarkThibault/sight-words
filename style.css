@@ -1409,7 +1409,7 @@ html.calm *, html.calm *::before, html.calm *::after {
 .gc-page h3 { margin: 0 0 2px; font-size: 1.3rem; }
 .gc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .gc-tile { padding: 12px 14px; border-radius: 18px; background: var(--bg); }
-.gc-tile b { display: block; font-size: 1.6rem; line-height: 1.2; }
+.gc-tile b { display: block; font-size: 1.6rem; line-height: 1.2; white-space: nowrap; }
 .gc-tile span { color: #555; font-size: 0.95rem; }
 .gc-card { padding: 14px 16px; border: 2px solid #f1f3f5; border-radius: 20px; }
 .gc-cards { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }

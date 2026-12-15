@@ -1,7 +1,7 @@
 // The Grown-up corner: a full-screen page that opens on Progress, with tabs for its pages on every screen.
 'use strict';
 
-const { test, expect, WORDS, NEXT_WORDS, openApp, savedProgress, starred, exactly, panelRow, openGrownupCorner, openCornerPage } = require('./helpers');
+const { test, expect, WORDS, STICKER_SETS, NEXT_WORDS, openApp, savedProgress, starred, exactly, panelRow, openGrownupCorner, openCornerPage } = require('./helpers');
 
 const isPhone = (page) => page.viewportSize().width <= 600;
 
@@ -11,7 +11,7 @@ test('it opens on Progress, with the star count and the next words to learn', as
 
   await expect(page.locator('#page-progress')).toBeVisible();
   await expect(page.locator('#page-words')).toBeHidden();
-  await expect(page.locator('#progress-tiles')).toContainText(`3 of ${WORDS.length}`);
+  await expect(page.locator('.gc-tile').first()).toHaveText(`⭐ 3of ${WORDS.length} words have a star`);
   await expect(page.locator('#progress-tiles')).toContainText('4 medals');
   await expect(page.locator('#next-words .gc-word')).toHaveText(WORDS.slice(3, 3 + NEXT_WORDS));
 });
@@ -158,6 +158,24 @@ test('every screen switches pages with the tabs, which fit without scrolling sid
   await expect(page.locator('#page-progress')).toBeHidden();
   await page.goBack({ waitUntil: 'commit' });
   await expect(page.locator('#parent-panel')).toBeHidden();
+});
+
+test('the Progress tiles keep each big number on one line, even with every word starred', async ({ page }) => {
+  // every word starred and heard: the longest numbers the tiles show
+  // with every scene already unlocked, so no "set complete!" celebration is in the way
+  await openApp(page, { progress: { words: starred(WORDS), scenes: STICKER_SETS.map((set) => set.id) } });
+  await openGrownupCorner(page);
+  const sizes = isPhone(page) ? [[390, 844], [360, 740]] : [[1024, 768], [1600, 900]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    const tiles = await page.evaluate(() => [...document.querySelectorAll('.gc-tile b')].map((b) => ({
+      text: b.textContent,
+      lines: Math.round(b.getBoundingClientRect().height / parseFloat(getComputedStyle(b).lineHeight)),
+      fits: b.scrollWidth <= b.clientWidth,
+    })));
+    expect(tiles[0].text).toBe(`⭐ ${WORDS.length}`);
+    for (const tile of tiles) expect(tile, `${width} px: ${tile.text}`).toEqual({ text: tile.text, lines: 1, fits: true });
+  }
 });
 
 test('on a big screen, the Corner sits in a centered column no wider than the recorder page', async ({ page }) => {

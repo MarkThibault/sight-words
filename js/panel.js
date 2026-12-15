@@ -78,10 +78,11 @@ function renderProgressPage() {
     return el;
   };
   els.progressTiles.replaceChildren(
-    tile(`⭐ ${knownWords().length} of ${total}`, 'words have a star' + (off ? ` · ${off} turned off` : '')),
-    tile(`👂 ${state.words.filter((w) => stats(w).heard > 0).length} of ${total}`, 'words heard so far'),
+    // Just the number is big, so it stays on one line in a narrow tile, up to "⭐ 100"; "of 100" goes underneath
+    tile(`⭐ ${knownWords().length}`, `of ${total} words have a star` + (off ? ` · ${off} turned off` : '')),
+    tile(`👂 ${state.words.filter((w) => stats(w).heard > 0).length}`, `of ${total} words heard so far`),
     tile(`🏆 ${trophyCount()}`, `${trophyCount() === 1 ? 'trophy' : 'trophies'} · 🏅 ${plural(medalCount(), 'medal')}`),
-    tile(`🖼️ ${unlockedScenes().length} of ${STICKER_SETS.length}`, 'scenes unlocked'),
+    tile(`🖼️ ${unlockedScenes().length}`, `of ${STICKER_SETS.length} scenes unlocked`),
     tile(`⏱️ ${best === null ? '–' : formatTime(best)}`, best === null ? 'no Timed run yet' : 'best Timed run'),
   );
   renderPracticeList();
