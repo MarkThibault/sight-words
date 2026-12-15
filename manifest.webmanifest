@@ -9,11 +9,22 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#fff6e0",
   "theme_color": "#fff6e0",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/narrow-home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "The home screen, with stickers earned on the beach scene" },
+    { "src": "screenshots/narrow-reading.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Reading a word, with I know it! to earn a star" },
+    { "src": "screenshots/narrow-listen.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Listen & tap: hear a word and find it" },
+    { "src": "screenshots/narrow-grownups.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "The Grown-up Corner: progress, words that need practice and this week" },
+    { "src": "screenshots/wide-home.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "The home screen, with stickers earned on the beach scene" },
+    { "src": "screenshots/wide-reading.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Reading a word, with I know it! to earn a star" },
+    { "src": "screenshots/wide-listen.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Listen & tap: hear a word and find it" },
+    { "src": "screenshots/wide-grownups.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "The Grown-up Corner: progress, words that need practice and this week" }
   ]
 }
