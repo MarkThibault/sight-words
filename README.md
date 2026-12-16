@@ -1,5 +1,7 @@
 # Sight Words
 
+**▶ Play it: [markthibault.github.io/sight-words](https://markthibault.github.io/sight-words/)**
+
 A simple sight-word practice app for young readers. Plain HTML, CSS and JavaScript — no build step.
 
 - Tap the word to hear it read aloud.
