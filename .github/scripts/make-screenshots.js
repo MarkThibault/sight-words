@@ -53,8 +53,17 @@ const SIZES = {
 const SHOTS = [
   { name: 'home', show: async () => {} },
   { name: 'reading', show: async (page) => {
-    await page.locator('#start-btn').click();
-    await page.locator('#word').waitFor();
+    // A round starts on a random word, which can be a late one like "black". Start again until it's one of the
+    // next words to learn, so the picture shows an early word.
+    const early = WORDS.slice(12, 16);
+    for (let tries = 0; ; tries++) {
+      await page.locator('#start-btn').click();
+      await page.locator('#word').waitFor();
+      if (early.includes(await page.locator('#word').textContent())) break;
+      if (tries > 40) throw new Error('No round started on an early word');
+      await page.locator('#home-btn').click();
+      await page.locator('#start-btn:enabled').waitFor();
+    }
   } },
   { name: 'listen', show: async (page) => {
     await page.locator('#listen-btn').click();
