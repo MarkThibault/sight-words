@@ -25,6 +25,10 @@ const PRACTICE_TRIES = 6;        // each word keeps its last this-many tries in 
 const PRACTICE_MISSES = 3;       // misses among them that put a word on the list
 const PRACTICE_CLEAR = 3;        // right the first time this many tries in a row takes it off again, and starts its count fresh
 const PRACTICE_STUCK_ROUNDS = 8; // or: reading rounds a word was shown in and passed with Next, with no star yet
+// Opening the Grown-up corner with a press and hold on ⚙️:
+const SETTINGS_HOLD_MS = 800;       // how long to hold
+const SETTINGS_HOLD_SLIP_PX = 80;   // how far the finger can slip from where it started before the hold gives up
+const SETTINGS_HOLD_TIP_MS = 2000;  // how long "Hold longer" shows after letting go early
 const WORD_GROUP_SIZE = 10;      // the Words page lists the words in groups this size, each with its own goal
 const CORNER_MESSAGE_MS = 3000;  // how long the Words page says what a sticker circle or switch just did
 const PRACTICE_SHOW = 5;         // the most words on the Progress page (the Words page marks them all)

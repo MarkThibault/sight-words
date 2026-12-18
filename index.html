@@ -91,6 +91,8 @@
     <a id="recorder-btn" class="settings-btn recorder-btn" href="recorder.html" aria-label="Sound recorder" title="Sound recorder" hidden>🎙️</a>
     <!-- Grown-ups: press and hold this to open the settings panel -->
     <button id="settings-btn" class="settings-btn" aria-label="Grown-up settings (press and hold)" title="Press and hold for grown-up settings">⚙️</button>
+    <!-- Beside ⚙️ while it's held, and for a moment after letting go early -->
+    <div id="hold-tip" class="hold-tip" role="status" hidden><span id="hold-text"></span><span id="hold-bar" class="hold-bar"><i></i></span></div>
     <!-- Sticker play: slide to 🙈 to hide the title, bottom row and ⚙️, show 🏆 🎲 🖼️ and move the stickers. Never saved.
          The red bubble adds up what's waiting behind it: prize stickers to pick and new scenes. -->
     <button id="play-toggle" class="play-toggle" role="switch" aria-checked="false" aria-label="Play with the stickers" title="Play with the stickers">
