@@ -27,7 +27,6 @@ const PRACTICE_TIPS = [
 ];
 
 function openPanel() {
-  hideGrownupTip();
   wordFilter = 'all';
   weeksAgo = 0;
   fillPanelNumbers();
@@ -336,18 +335,6 @@ function fillPanelNumbers() {
   els.panel.querySelectorAll('[data-number]').forEach((el) => {
     el.textContent = numbers[el.dataset.number];
   });
-}
-
-// The first time the app opens, a tip shows grown-ups where their corner is. It's only ever shown once,
-// and stays on the home screen until it's dismissed or the corner is opened.
-function showGrownupTipOnce() {
-  if (readStorage(GROWNUP_TIP_KEY)) return;
-  writeStorage(GROWNUP_TIP_KEY, '1');
-  els.grownupTip.hidden = false;
-}
-
-function hideGrownupTip() {
-  els.grownupTip.hidden = true;
 }
 
 function confirmReset() {

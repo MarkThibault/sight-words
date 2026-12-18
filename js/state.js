@@ -30,7 +30,7 @@ const els = {
   weekDays: $('week-days'), weekStars: $('week-stars'),
   resetConfirm: $('reset-confirm'), resetYes: $('reset-yes'), resetCancel: $('reset-cancel'),
   resetSave: $('reset-save'), resetSaved: $('reset-saved'),
-  grownupTip: $('grownup-tip'), grownupTipOk: $('grownup-tip-ok'),
+  welcome: $('welcome'), welcomeGo: $('welcome-go'),
   sceneTray: $('scene-tray'), sceneList: $('scene-list'), sceneHint: $('scene-hint'),
   sceneCelebration: $('scene-celebration'), sceneCelebrationCard: $('scene-celebration-card'), sceneCelebrationTitle: $('scene-celebration-title'),
   sceneCelebrationPreview: $('scene-celebration-preview'), sceneCelebrationDecor: $('scene-celebration-decor'),

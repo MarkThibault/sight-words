@@ -33,6 +33,7 @@ function startRound(mode, timed = false) {
   els.next.textContent = mode === 'checkup' ? '🔁 Practice it' : 'Next ➜';
   els.roundBar.setAttribute('aria-valuemax', String(deck.length));
   showScreen('practice');
+  moveWelcomeHand('read', 'word'); // the first time: the hand moves from Let's Read! to the word
   notePlayedToday(); // for This week in the Grown-up corner, even if the round is left early
   showWord();
   if (timed) {
@@ -119,6 +120,7 @@ function noteHeard() {
   markHeard(readingRound.word);
   els.hint.classList.add('off');
   readingRound.heard = true;
+  moveWelcomeHand('word', 'done');
   els.know.disabled = true; // a star means reading it alone, so once it's been heard, Next moves on instead
   setNextLocked(false);
 }

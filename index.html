@@ -71,6 +71,8 @@
         <button id="dev-set-next">⭐ One star from a set</button>
         <button id="dev-stickers-waiting">🐵 2 stickers waiting</button>
         <button id="dev-short-round">⚡ Next round: 2 words</button>
+        <button id="dev-welcome">👋 First-time welcome</button>
+        <button id="dev-fresh">🧹 Start fresh</button>
         <button id="dev-restore" hidden>↩️ Restore my progress</button>
       </div>
       <p id="dev-note" class="dev-note" role="status" hidden></p>
@@ -94,11 +96,6 @@
     <button id="play-toggle" class="play-toggle" role="switch" aria-checked="false" aria-label="Play with the stickers" title="Play with the stickers">
       <span class="play-end" aria-hidden="true">🐵</span><span class="play-end" aria-hidden="true">🙈</span><span id="play-knob" class="play-knob" aria-hidden="true">🐵</span><span id="play-badge" class="count-badge" aria-hidden="true" hidden></span>
     </button>
-    <!-- Shown once, the first time the app opens, so grown-ups know where their corner is -->
-    <div id="grownup-tip" class="grownup-tip" role="note" hidden>
-      <p><b>Grown-ups:</b> press and hold ⚙️ for settings.</p>
-      <button id="grownup-tip-ok" class="primary">Got it</button>
-    </div>
     <div class="home-footer">
       <!-- Two matching pills that fill from the left. Stars: the sticker set being collected and the scene it unlocks.
            Trophies: medals toward the next trophy, and how many trophies so far. They only show progress: My Trophies
@@ -397,6 +394,18 @@
     <button id="handoff-cancel" class="handoff-cancel">Not now</button>
   </dialog>
 
+  <!-- Shown once, the first time the app opens: what to expect, for the grown-up, before a hand shows the child the way -->
+  <dialog id="welcome" class="panel welcome-card" aria-labelledby="welcome-title">
+    <p id="welcome-title" class="welcome-title">Welcome! 👋</p>
+    <ul class="welcome-list">
+      <li><span aria-hidden="true">📖</span><span><b>100 sight words</b>, with a few new ones in every round.</span></li>
+      <li><span aria-hidden="true">⭐</span><span><b>I know it!</b> gives a star and a sticker when your child reads a word without help.</span></li>
+      <li><span aria-hidden="true">💛</span><span><b>No wrong answers:</b> just a soft sound and another try.</span></li>
+      <li><span aria-hidden="true">⚙️</span><span><b>Grown-ups:</b> press and hold ⚙️ to see progress and settings.</span></li>
+    </ul>
+    <button id="welcome-go" class="big-btn go" autofocus>Hand it over ▶</button>
+  </dialog>
+
   <!-- "Are you sure?" for Load a copy, like the one for Reset all progress -->
   <dialog id="load-confirm" class="panel reset-confirm" role="alertdialog" aria-labelledby="load-question" aria-describedby="load-detail">
     <span class="reset-icon" aria-hidden="true">⬆️</span>
@@ -428,6 +437,7 @@
   <script src="js/build.js?v=1.49.5"></script>
   <script src="js/trophies.js?v=1.49.5"></script>
   <script src="js/panel.js?v=1.49.5"></script>
+  <script src="js/welcome.js?v=1.49.5"></script>
   <script src="js/backup.js?v=1.49.5"></script>
   <script src="js/offline.js?v=1.49.5"></script>
   <script src="js/back.js?v=1.49.5"></script>

@@ -37,6 +37,12 @@ function startDevTools() {
     state.devRoundWords = 2; // saves nothing, so no backup
     showDevNote('The next Let\'s Read or Check-up round has 2 words.');
   });
+  $('dev-welcome').addEventListener('click', () => { // starts it over, as on a new device; progress isn't touched
+    writeStorage(WELCOME_KEY, null);
+    els.devPanel.hidden = true;
+    els.welcome.showModal();
+  });
+  $('dev-fresh').addEventListener('click', startFresh);
   $('dev-restore').addEventListener('click', restoreProgress);
   const alphaButtons = els.devPanel.querySelectorAll('button[data-alpha]');
   for (const button of alphaButtons) {
@@ -58,10 +64,7 @@ function previewUpdate() {
 // Each jump stops just short of a reward, through the same code real play uses, so the real moment plays next.
 
 function jumpTo(setUp) {
-  if (!readStorage(DEV_BACKUP_KEY)) {
-    const saved = Object.fromEntries(savedKeys().map((key) => [key, readStorage(key)]));
-    writeStorage(DEV_BACKUP_KEY, JSON.stringify(saved));
-  }
+  backUpProgress();
   showDevNote(setUp());
   $('dev-restore').hidden = false;
   renderHome();
@@ -71,6 +74,12 @@ function showDevNote(text) {
   const note = $('dev-note');
   note.textContent = text;
   note.hidden = false;
+}
+
+function backUpProgress() {
+  if (readStorage(DEV_BACKUP_KEY)) return; // keep the one from before the first jump
+  const saved = Object.fromEntries(savedKeys().map((key) => [key, readStorage(key)]));
+  writeStorage(DEV_BACKUP_KEY, JSON.stringify(saved));
 }
 
 const savedKeys = () => {
@@ -109,6 +118,13 @@ function twoStickersWaiting() {
     markStickerToSee(word);
   }
   return `2 new stickers (${words.join(', ')}) fly into the 🐵/🙈 switch. Open it to see them pop out.`;
+}
+
+// Everything saved cleared, as on a brand-new device, so the first-time welcome shows. Restore puts it back.
+function startFresh() {
+  backUpProgress();
+  savedKeys().forEach((key) => writeStorage(key, null));
+  location.reload();
 }
 
 // Puts back the saved progress from before the first jump, exactly, and starts the app again with it.
