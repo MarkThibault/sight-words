@@ -26,6 +26,40 @@ const PRACTICE_TIPS = [
   'Ask your child to find {words} on a page of any book, like a treasure hunt.',
 ];
 
+// Pressing ⚙️ shows "Keep holding…" beside it, clear of the finger, with a bar that fills until the corner opens.
+// Letting go early swaps it for "Hold longer" for a moment.
+let holdTipTimer = null;
+
+function holdToOpenPanel() {
+  onLongPress(els.settingsBtn, {
+    ms: SETTINGS_HOLD_MS,
+    slip: SETTINGS_HOLD_SLIP_PX,
+    start: () => showHoldTip(false),
+    early: () => {
+      showHoldTip(true);
+      holdTipTimer = setTimeout(hideHoldTip, SETTINGS_HOLD_TIP_MS);
+    },
+    done: () => {
+      hideHoldTip();
+      openPanel();
+    },
+  });
+}
+
+function showHoldTip(early) {
+  clearTimeout(holdTipTimer);
+  els.holdText.textContent = early ? 'Hold longer' : 'Keep holding…';
+  els.holdBar.hidden = early;
+  els.holdTip.hidden = false;
+  // Not a CSS animation, so the bar still fills with Calmer animations, where it shows how long is left
+  if (!early) els.holdBar.firstElementChild.animate([{ width: '0%' }, { width: '100%' }], SETTINGS_HOLD_MS);
+}
+
+function hideHoldTip() {
+  clearTimeout(holdTipTimer);
+  els.holdTip.hidden = true;
+}
+
 function openPanel() {
   wordFilter = 'all';
   weeksAgo = 0;

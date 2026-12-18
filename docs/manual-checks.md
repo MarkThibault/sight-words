@@ -23,6 +23,7 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 - [ ] T: 🔁 **Check-up** on the home screen plays only starred words.
 - [ ] T: the Corner looks like the rest of the app: dots, orange title, yellow-edged cards.
 - [ ] T: the home screen's white card, with stickers dragged behind it. Check it's fully solid (`HOME_PANEL_ALPHA` 1), so no sticker shows through, even with many dragged behind it.
+- [ ] T/P: holding ⚙️ with a thumb, letting it slip a little, still opens the Corner. **Keep holding…** and its bar can be seen past your hand, and letting go early says **Hold longer**. Try it in the installed app too.
 
 ## Games (#102 and Build the word blanks)
 

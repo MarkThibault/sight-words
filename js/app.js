@@ -48,7 +48,7 @@ async function init() {
 
   els.appVersion.textContent = `v${APP_VERSION}`;
   els.recorderBtn.hidden = !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  onLongPress(els.settingsBtn, 800, openPanel);
+  holdToOpenPanel();
   els.shuffleBtn.addEventListener('click', shuffleStickers);
   els.scenesBtn.addEventListener('click', openSceneTray);
   els.playToggle.addEventListener('click', () => setPlaying(!state.playing));

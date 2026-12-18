@@ -261,11 +261,37 @@ h1 {
   background: #fff;
   border: 3px solid var(--yellow);
   border-radius: 50%;
-  transition: scale 0.15s, opacity 0.3s, visibility 0.3s;
+  transition: opacity 0.3s, visibility 0.3s;
 }
-.settings-btn.pressing { scale: 1.2; transition: scale 0.8s; }
+#settings-btn { touch-action: none; } /* a finger that slips while holding isn't a scroll (onLongPress in js/utils.js) */
+/* "Keep holding…" beside ⚙️, clear of the finger. On the narrowest phones it wraps to stay off the 🐵/🙈 switch. */
+.hold-tip {
+  --gear: 56px;
+  --switch: 108px;
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: calc(max(16px, env(safe-area-inset-right)) + var(--gear) + 14px);
+  z-index: 4;
+  max-width: calc(100vw - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right)) - var(--gear) - var(--switch) - 20px);
+  min-height: var(--gear);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 12px;
+  background: #fff;
+  border: 3px solid var(--yellow);
+  border-radius: 18px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+.hold-bar { height: 9px; background: #ffe8a1; border-radius: 5px; overflow: hidden; }
+.hold-bar i { display: block; width: 0; height: 100%; background: var(--accent); }
 /* sticker play's buttons, the same look as ⚙️: in a row beside the switch, sliding out from behind it when it's on */
-.trophy-btn, .shuffle-btn, .scenes-btn { right: auto; z-index: 4; transition: scale 0.15s, opacity 0.25s, visibility 0.25s, translate 0.25s ease-out; }
+.trophy-btn, .shuffle-btn, .scenes-btn { right: auto; z-index: 4; transition: opacity 0.25s, visibility 0.25s, translate 0.25s ease-out; }
 .trophy-btn { left: calc(max(16px, env(safe-area-inset-left)) + 120px); --tuck: -120px; }
 .shuffle-btn { left: calc(max(16px, env(safe-area-inset-left)) + 188px); --tuck: -188px; }
 .scenes-btn { left: calc(max(16px, env(safe-area-inset-left)) + 256px); --tuck: -256px; }
@@ -320,7 +346,7 @@ h1 {
 .playing .play-knob { left: 55px; }
 /* what sticker play hides, with a gentle fade: everything but the stickers, the scene and its own buttons */
 .home-center, .home-footer, .dev-panel { transition: opacity 0.3s, visibility 0.3s; }
-#home.playing :is(.home-center, .home-footer, #settings-btn, .recorder-btn, .dev-btn, .dev-panel) { opacity: 0; visibility: hidden; }
+#home.playing :is(.home-center, .home-footer, #settings-btn, .hold-tip, .recorder-btn, .dev-btn, .dev-panel) { opacity: 0; visibility: hidden; }
 /* the switch's red bubble goes away in sticker play, where 🏆 and 🖼️ count their own */
 .play-toggle .count-badge { top: -8px; right: -8px; }
 /* developer tools, on localhost only: below ⚙️ */
@@ -730,6 +756,7 @@ h1 {
   .game-btn { flex: none; min-width: 150px; min-height: 52px; padding: 4px 16px; box-shadow: 0 4px 0 var(--mode-dark); font-size: 1rem; }
   .game-btn small { font-size: 0.75rem; }
   .settings-btn { width: 44px; height: 44px; font-size: 1.3rem; }
+  .hold-tip { --gear: 44px; --switch: 88px; padding-block: 1px; gap: 3px; font-size: 0.9rem; }
   .trophy-btn { left: calc(max(16px, env(safe-area-inset-left)) + 96px); --tuck: -96px; }
   .shuffle-btn { left: calc(max(16px, env(safe-area-inset-left)) + 148px); --tuck: -148px; }
   .scenes-btn { left: calc(max(16px, env(safe-area-inset-left)) + 200px); --tuck: -200px; }

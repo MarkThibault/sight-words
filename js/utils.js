@@ -108,16 +108,30 @@ function fitText(el, box, padX, padY) {
   if (scale < 1) el.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(el).fontSize) * scale)}px`;
 }
 
-function onLongPress(el, ms, fn) {
+// A press and hold that forgives a finger that slips: it only gives up when the finger lifts early or slides more than
+// `slip` px from where it started. `start`, `early` (gave up) and `done` (held for `ms`) are called as it goes.
+// `el` needs `touch-action: none` in style.css, or the browser takes a slipping finger for a scroll and ends the touch.
+function onLongPress(el, { ms, slip, start, early, done }) {
+  let from = null; // where the finger went down, while it's holding
   let timer = null;
-  const cancel = () => {
+  const stop = (then) => {
+    if (!from) return;
+    from = null;
     clearTimeout(timer);
-    el.classList.remove('pressing');
+    then();
   };
-  el.addEventListener('pointerdown', () => {
-    el.classList.add('pressing');
-    timer = setTimeout(() => { cancel(); fn(); }, ms);
+  el.addEventListener('pointerdown', (e) => {
+    if (from) return; // a second finger
+    el.setPointerCapture(e.pointerId); // keeps hearing from the finger once it's off the button
+    from = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    timer = setTimeout(() => stop(done), ms);
+    start();
   });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((type) => el.addEventListener(type, cancel));
+  el.addEventListener('pointermove', (e) => {
+    if (from && e.pointerId === from.id && Math.hypot(e.clientX - from.x, e.clientY - from.y) > slip) stop(early);
+  });
+  ['pointerup', 'pointercancel'].forEach((type) => el.addEventListener(type, (e) => {
+    if (from && e.pointerId === from.id) stop(early);
+  }));
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
