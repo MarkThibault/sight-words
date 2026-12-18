@@ -17,6 +17,7 @@ test('the app starts from disk and plays a word from the built-in list', async (
 
   await expect(page.locator('#start-btn')).toBeEnabled();
   expect(await page.evaluate(() => state.allWords)).toEqual(FALLBACK_WORDS);
+  await page.locator('#welcome-go').click(); // nothing is saved yet, so it opens like a new device
   await page.locator('#start-btn').click();
   await expect(page.locator('#practice')).toBeVisible();
   expect(FALLBACK_WORDS).toContain(await page.locator('#word').textContent());

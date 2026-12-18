@@ -39,6 +39,10 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 
 - [ ] I (phone): with the app left open in the background after a new version is merged, switch back to it. **Update** either installs by itself or, when tapped, shows "Updating…" and comes back on the new version. It never sits there doing nothing.
 
+## First-time welcome
+
+- [ ] T: on a fresh install (or 👋 in 🛠️ on the computer), the welcome card is easy to read in portrait and landscape, and **Hand it over** fits. Then the bouncing 👆 sits on **Let's Read!**, then on the word, without covering it, and goes once the word is tapped. Watch whether a child follows it without being told.
+
 ## All 100 words
 
 - [ ] T: play the new words (32–100) once each and listen: each word's recording, and Sound it out on a few (*one*, *two*, *who*, *little*, *please*, *our*), including the new "wuh" sound in *one*.

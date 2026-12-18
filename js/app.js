@@ -88,7 +88,8 @@ async function init() {
   els.calmSwitch.addEventListener('change', () => setCalmAnimations(els.calmSwitch.checked));
   els.weekPrev.addEventListener('click', () => showWeek(1));
   els.weekNext.addEventListener('click', () => showWeek(0));
-  els.grownupTipOk.addEventListener('click', hideGrownupTip);
+  els.welcomeGo.addEventListener('click', () => els.welcome.close());
+  els.welcome.addEventListener('close', closeWelcome); // by its button or back
 
   // Words are sized to fit their card, and stickers placed around the title and buttons, so both are measured again
   // when the window changes size or a font arrives late (the kid-friendly font, on a slow first visit), which changes
@@ -108,7 +109,7 @@ async function init() {
   els.start.disabled = false;
   els.timedBtn.disabled = false;
   showScreen('home');
-  showGrownupTipOnce();
+  startWelcome();
   fadeOutOfUpdate();
 }
 

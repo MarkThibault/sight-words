@@ -11,6 +11,12 @@ A simple sight-word practice app for young readers. Plain HTML, CSS and JavaScri
 - Stickers collect on the home screen. Each one is an emoji from a themed sticker set (see [Sticker sets and scenes](#sticker-sets-and-scenes)) with its word on a tag, and it stays the same once earned. They sit behind the title and buttons, which are on a white card with a yellow edge, like the word card, with a dotted line under the title. Every dotted line has the same space above and below it: `--line-space` at the top of `style.css` on the home screen (smaller on phones and short screens), and `--line-space-small` in the Grown-up Corner. How much the stickers show through it is `HOME_PANEL_ALPHA` in `js/config.js`. In [sticker play](#sticker-play) they can be dragged anywhere on the home screen, and stay where they're put; otherwise they stay still. The **🎲** button, in sticker play, slides them all back into a fresh random layout around the title. **Reset all progress** also puts them back.
 - A round shows up to 10 words, once each, then returns to the home screen, where the new stickers fly into the 🐵 / 🙈 switch to wait (see [Sticker play](#sticker-play)). To change the length, edit `ROUND_MAX_WORDS` in `js/config.js`.
 
+## First-time welcome
+
+The first time the app opens on a device, a **Welcome! 👋** card for the grown-up says what to expect: 100 sight words with a few new ones each round, **I know it!** giving a star and a sticker when the child reads a word without help, no wrong answers, and press and hold **⚙️** to see progress. **Hand it over ▶**, or back, closes it. Then a bouncing 👆 shows the child the way: on **Let's Read!** until a round starts, then on the word card until the word is heard (tapped, or played by **🧩 Sound it out**). Each step is saved (`WELCOME_KEY`, `js/welcome.js`), so the hand picks up where it was after the app is closed, and none of it shows again. With reduce motion or Calmer animations, the hand stays still.
+
+A device that has played before never sees it: older versions saved that the grown-up tip had been shown, and that, or any saved progress, counts. The welcome replaced that tip ("Grown-ups: press and hold ⚙️ for settings.").
+
 ## Home screen buttons
 
 The reading game and its kinds of round come first:
@@ -119,7 +125,7 @@ To record them, run `python serve.py` in the project folder on a computer and op
 
 ## Grown-up corner
 
-Press and hold the **⚙️** button in the top-right corner of the home screen for about a second. (A quick tap does nothing, so kids don't open it by accident.) The first time the app opens, a tip below **⚙️** says so: "Grown-ups: press and hold ⚙️ for settings." It shows only once, and goes away with **Got it** or when the corner is opened.
+Press and hold the **⚙️** button in the top-right corner of the home screen for about a second. (A quick tap does nothing, so kids don't open it by accident.) The [first-time welcome](#first-time-welcome) says so.
 
 The corner fills the whole screen and has four pages. On a big screen, its title, tabs and pages sit in a centered column no wider than the recorder page (900 px, `--gc-width` in `style.css`), with the dots on either side. Tabs below the title switch between them: one rounded pale-yellow track, with the page being shown in white, so they read as places rather than buttons. They're real tabs for screen readers (each linked to its page with `aria-controls` and named by it), and with a keyboard only the page shown is in the Tab key's order, while ← → (round from the end), Home and End move between them. On a phone (600 px wide or less), the four tabs share the width, each with its icon above its word, so they fit down to a 320 px screen without scrolling sideways. There are no page titles: the white tab shows which page is open. **🏠 Back to the app** (just **🏠** on a phone), or back, closes the corner. It looks like the rest of the app and its recorder and sound effects pages: the cream dotted background, the orange title, white cards with a thick yellow edge and a soft shadow (only buttons have the solid pressing edge, so cards don't look tappable), dotted lines between the parts of Settings and the Guide, and chunky pill buttons. It always opens on Progress.
 
@@ -201,6 +207,7 @@ Every pull request plays the app in a real browser, at a phone size and a tablet
 | `busy.spec.js` | A downloaded update installs on reopening only when nothing is in the way (sticker play, a pop-up, another screen or a "set complete!" celebration), and new stickers wait to fly in while My Trophies is open |
 | `updates.spec.js` | With a real service worker: the installed app opens in its font and plays its recordings with no connection, a new version downloads in the background and the **Update** button installs it with progress kept and only the new saved copy left, a downloaded version installs by itself when the app is next opened, and **Update** still works after another window of the app has installed the new version. Each test runs its own server at `127.0.0.1` (offline play is off on `localhost`) that switches to the next version the way the version bump does |
 | `devtools.spec.js` | The 🛠️ panel's jumps lead to the real trophy, prize and "set complete!" moments, **2 stickers waiting** sends two stickers into the switch, **Next round: 2 words** shortens only the next round, and **Restore my progress** puts saved progress back exactly, and **Home panel** previews how see-through the panel is without saving, back to `HOME_PANEL_ALPHA` on reload |
+| `welcome.spec.js` | On a new device the welcome shows once and back closes it, then the hand moves from **Let's Read!** to the word and goes once it's heard, picking up after a reload; a device that played before never sees either, 🛠️ shows them again without touching progress, and **Start fresh** clears everything until **Restore my progress** puts it back |
 | `server.spec.js` | `serve.py` has the browser check each file for a newer copy, so edits show on a normal reload, and an unchanged file isn't downloaded again |
 | `layout.spec.js` | Stickers stay off the title, buttons and pills, move out of the way when the font arrives late, stay out from behind 🏆 🎲 and 🖼️ in sticker play, and the home screen's dotted lines have the same space above and below, on every size, and the ‹ › of This week sit in the middle of their buttons |
 
@@ -245,6 +252,7 @@ The JavaScript lives in `js/`, as plain scripts loaded in order by `index.html` 
 | `panel.js` | Grown-up corner: its pages and tabs |
 | `backup.js` | Grown-up corner: saving a copy of progress to a file, and loading one back |
 | `offline.js` | Turning on offline play and offering new versions |
+| `welcome.js` | The first-time welcome card and the hand that shows the child where to tap |
 | `back.js` | The back button: one history entry for each thing open, and closing the top one on back |
 | `devtools.js` | Developer tools, only on localhost |
 | `app.js` | Start up and button wiring |
@@ -289,9 +297,11 @@ When the app runs at `http://localhost:8000`, a **🛠️** button appears on th
 - **⭐ One star from a set** gives stars, with their stickers, to words without one until the set being collected needs one more. The next **I know it!** on a new word (**Let's Read** always includes some) finishes the set with its celebration.
 - **🐵 2 stickers waiting** gives stars to the first two words without one, as **I know it!** would. Their stickers fly into the 🐵 / 🙈 switch, and pop out onto the board when it's opened.
 - **⚡ Next round: 2 words** makes only the next **Let's Read** or **🔁 Check-up** round 2 words long, to reach the end of a round quickly. It saves nothing.
+- **👋 First-time welcome** starts the [first-time welcome](#first-time-welcome) over, as on a new device: the card, then the hand. It doesn't touch progress.
+- **🧹 Start fresh** clears everything this browser has saved and restarts the app, as on a brand-new device, so the welcome, the hand and an empty board show. Turned-off words come back on too.
 - **Home panel:** Solid, 92%, 85% and 75% try how much the stickers behind the home screen's white panel show through, until the next reload. It saves nothing; the real level is `HOME_PANEL_ALPHA` in `js/config.js`.
 
-The jumps go through the same code as real play, so what you see is what a child would see. All but the short round change this browser's saved progress, so the first of those keeps a backup, and **↩️ Restore my progress** puts it back exactly and restarts the app.
+The jumps go through the same code as real play, so what you see is what a child would see. All but the short round and the welcome change this browser's saved progress, so the first of those keeps a backup, and **↩️ Restore my progress** puts it back exactly and restarts the app.
 
 The panel also links to **🔊 Sound effects** (`sounds.html`), a page that plays every sound effect straight from `js/sound-effects.js`, along with the other ideas tried before each one was picked. To try a new idea, add it to `SOUND_IDEAS` in `js/sound-lab.js` and compare it there.
 
