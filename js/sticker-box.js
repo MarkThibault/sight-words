@@ -4,16 +4,24 @@
 // sticker book. Opening it shows every sticker: a tap puts one on the open page, or back in the box if it's there
 // already. While a sticker is dragged, the folder turns into a garbage can, which puts it away in the box too. A page has no limit: that's up to the child.
 
-const stickersInBox = () => boardStickers().filter((s) => stickerPage(s.key) === IN_BOX);
-
-// The button looks like a folder of apps: up to four tiny stickers, the ones inside first (the last put away at the
-// front), then the newest of the rest.
-function renderBoxButton() {
+// The box's rows, in an order that never changes, so a child can learn where each sticker is: a row for each set with a
+// sticker earned, in the set's own order, then prizes and stickers from before sets, oldest first.
+function boxRows() {
   const all = boardStickers();
-  const inside = stickersInBox();
-  const rest = all.filter((s) => !inside.includes(s));
-  els.boxBtn.hidden = all.length === 0;
-  els.boxMini.replaceChildren(...[...inside.reverse(), ...rest.reverse()].slice(0, 4).map((s) => makeStickerArt('', s.emoji)));
+  const setOf = ({ key }) => (state.progress.words[key] || {}).set || null;
+  const rows = STICKER_SETS.map((set) => {
+    const place = (s) => set.stickers.indexOf(s.emoji);
+    return { icon: set.icon, stickers: all.filter((s) => setOf(s) === set.id).sort((a, b) => place(a) - place(b)) };
+  });
+  rows.push({ icon: '⭐', stickers: all.filter((s) => !setOf(s)) });
+  return rows.filter((row) => row.stickers.length);
+}
+
+// The button looks like a folder of apps: the box's first four stickers, tiny.
+function renderBoxButton() {
+  const first = boxRows().flatMap((row) => row.stickers).slice(0, 4);
+  els.boxBtn.hidden = first.length === 0;
+  els.boxMini.replaceChildren(...first.map((s) => makeStickerArt('', s.emoji)));
 }
 
 // ---------- In and out ----------
@@ -73,21 +81,15 @@ function openStickerBox() {
   els.boxList.scrollTop = 0;
 }
 
-// A row for each set with a sticker earned, the open page's first, then prizes and stickers from before sets.
 function renderStickerBox() {
-  const all = boardStickers();
-  const setOf = ({ key }) => (state.progress.words[key] || {}).set || null;
-  const rows = STICKER_SETS.map((set) => ({ id: set.id, icon: set.icon, stickers: all.filter((s) => setOf(s) === set.id) }));
-  rows.sort((a, b) => (b.id === openPage()) - (a.id === openPage()));
-  rows.push({ icon: '⭐', stickers: all.filter((s) => !setOf(s)) });
-  els.boxList.replaceChildren(...rows.filter((row) => row.stickers.length).map((row) => {
+  els.boxList.replaceChildren(...boxRows().map((row) => {
     const el = make('div', 'box-row');
     el.append(make('span', 'box-row-icon', row.icon), ...row.stickers.map(boxSticker));
     return el;
   }));
 }
 
-// A sticker on the open page is faded. One on another page wears that page's icon, since a tap takes it from there.
+// A sticker on the open page is faded. Only the label, for screen readers, says which other page one is on.
 function boxSticker(sticker) {
   const page = stickerPage(sticker.key);
   const here = page === openPage();
@@ -99,7 +101,6 @@ function boxSticker(sticker) {
   else if (page !== IN_BOX) {
     const set = findSet(page);
     where = `on ${set ? set.name : 'the dots'}`;
-    button.append(make('span', 'box-where', set ? set.icon : '⭐'));
   }
   button.setAttribute('aria-label', `${sticker.label === '🏆' ? `Prize ${sticker.emoji}` : sticker.label}, ${where}`);
   button.addEventListener('click', () => {

@@ -24,9 +24,10 @@ test('a tap in the box puts a sticker on the page or back, and the others stay p
   await page.locator('#box-btn').click();
   await expect(page.locator('#sticker-box')).toBeVisible();
 
-  // One from the dots, which wears its page's icon until it's here
+  // One from the dots. Only the label says where it is, with no bubble on the sticker
   const guest = WORDS[SET_SIZE];
-  await expect(inBox(page, guest).locator('.box-where')).toHaveText('⭐');
+  await expect(inBox(page, guest)).toHaveAttribute('aria-label', `${guest}, on the dots`);
+  expect(await inBox(page, guest).innerText()).toBe(guest);
   await inBox(page, guest).click();
   await expect(inBox(page, guest)).toHaveClass(/here/);
   expect(await shown(page)).toEqual([...WORDS.slice(0, SET_SIZE), guest].sort());
@@ -68,7 +69,7 @@ test('the folder turns into a garbage can while a sticker is dragged, dropping i
   await expect(page.locator('#box-btn')).toHaveClass(/open/);
   await page.mouse.up();
   await expect(bin).toBeHidden();
-  await expect(page.locator('#box-mini img').first()).toHaveAttribute('alt', beach.stickers[0]); // the one just put away
+  expect(await artOf(page.locator('#box-mini'))).toEqual(beach.stickers.slice(0, 4)); // the tiny stickers are back
   expect((await savedProgress(page)).pages).toEqual({ [word]: 'box' }); // kept, not thrown away
   expect(await shown(page)).toEqual(WORDS.slice(1, SET_SIZE).sort());
 
@@ -79,16 +80,42 @@ test('the folder turns into a garbage can while a sticker is dragged, dropping i
   await expect(page.locator('#play-toggle')).toHaveAttribute('aria-checked', 'true');
 });
 
-test('the folder shows up to four tiny stickers, the ones inside first, and no number', async ({ page }) => {
+test('the folder shows the first four stickers in the box, whichever are put away, and no number', async ({ page }) => {
   const progress = beachAnd(3);
-  const [first, second] = WORDS.slice(SET_SIZE);
-  progress.pages = { [first]: 'box', [second]: 'box' };
+  progress.pages = { [WORDS[4]]: 'box', [WORDS[SET_SIZE + 2]]: 'box' };
   await openApp(page, { progress });
   await page.locator('#play-toggle').click();
-  const minis = page.locator('#box-mini span');
-  await expect(minis).toHaveCount(4);
-  expect((await artOf(page.locator('#box-mini'))).slice(0, 2).sort()).toEqual([progress.words[first].sticker, progress.words[second].sticker].sort());
+  expect(await artOf(page.locator('#box-mini'))).toEqual(beach.stickers.slice(0, 4));
   expect(await page.locator('#box-btn').innerText()).not.toMatch(/\d/);
+  await page.locator('#box-btn').click();
+  expect((await artOf(page.locator('#box-list'))).slice(0, 4)).toEqual(beach.stickers.slice(0, 4));
+});
+
+test('the stickers in the box keep their order on every page, when one is tapped, and when a star is lost and earned again', async ({ page }) => {
+  const progress = beachAnd(2);
+  const space = STICKER_SETS[1];
+  Object.assign(progress.words, starred(WORDS.slice(20, 25), (word, i) => ({ sticker: space.stickers[i], set: 'space' })));
+  progress.scenes = ['beach', 'space'];
+  await openApp(page, { progress });
+  await page.locator('#play-toggle').click();
+  const inOrder = [...beach.stickers, ...space.stickers, ...STICKER_EMOJI.slice(SET_SIZE, SET_SIZE + 2)];
+  const names = new Set();
+  for (let i = 0; i < 3; i++) {
+    names.add(await page.locator('#page-name').innerText());
+    await page.locator('#box-btn').click();
+    expect(await artOf(page.locator('#box-list'))).toEqual(inOrder);
+    await inBox(page, WORDS[21]).click();
+    expect(await artOf(page.locator('#box-list'))).toEqual(inOrder);
+    await page.locator('#box-close').click();
+    expect(await artOf(page.locator('#box-mini'))).toEqual(beach.stickers.slice(0, 4));
+    await page.locator('#page-next').click();
+  }
+  expect(names.size).toBe(3);
+
+  // The next star fills the gap, in the same place
+  await page.evaluate(([lost, next]) => { setKnown(lost, false); setKnown(next, true); renderStickers(); }, [WORDS[1], WORDS[30]]);
+  await page.locator('#box-btn').click();
+  expect(await artOf(page.locator('#box-list'))).toEqual(inOrder);
 });
 
 test('a page takes any number of stickers, all the same size, and none right on top of another', async ({ page }) => {
