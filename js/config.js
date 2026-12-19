@@ -63,9 +63,8 @@ const UPDATE_RELOAD_WAIT_MS = 3000; // reloads anyway if the new version hasn't 
 const STICKER_COLORS = ['#e03131', '#e8590c', '#e67700', '#2f9e44', '#0c8599', '#1971c2', '#7048e8', '#c2255c'];
 // Stickers come in sets, each with a scene for the home screen. Every "I know it!" earns the next sticker of the
 // first set with one still missing, in the order listed here (and shown in the star pill), and finishing a set unlocks its scene. Each set needs SET_SIZE stickers.
-// A scene is a picture drawn in js/scene-art.js. The ones not drawn yet are a soft background ([data-bg] in style.css)
-// plus `decor`, a few faded emoji: [emoji, size in px on a tablet, left %, top %]. Scenes and icons never repeat a set's
-// sticker, so they're never mistaken for stickers.
+// A scene is a picture drawn in js/scene-art.js, under the set's id. Scenes and icons never repeat a set's sticker, so
+// they're never mistaken for stickers.
 const SET_SIZE = 5;            // stickers in a set, which is also the stars it takes to unlock a scene
 const STICKER_SETS = [
   { id: 'beach', name: 'The Beach', icon: '🏖️', stickers: ['🦀', '🐚', '⛵', '🌴', '🍦'] },
@@ -83,16 +82,11 @@ const STICKER_SETS = [
   { id: 'castle', name: 'Fairy Castle', icon: '🏰', stickers: ['🐉', '🧚', '🪄', '💎', '👸'] },
   { id: 'breakfast', name: 'Breakfast', icon: '🍳', stickers: ['🥞', '🧇', '🥐', '🥚', '🥛'] },
   { id: 'sports', name: 'Game Day', icon: '🏟️', stickers: ['🏈', '⚾', '🎾', '🏐', '🥏'] },
-  { id: 'sky', name: 'Up in the Sky', icon: '🌤️', stickers: ['✈️', '🪁', '🦅', '🛩️', '🪂'],
-    decor: [['🌤️', 64, 88, 6], ['☁️', 56, 20, 12], ['☁️', 44, 60, 30], ['☁️', 50, 8, 70], ['🕊️', 40, 92, 84]] },
-  { id: 'desert', name: 'The Desert', icon: '🏜️', stickers: ['🐪', '🌵', '🦎', '🐫', '🏺'],
-    decor: [['☀️', 70, 88, 6], ['🏜️', 110, 5, 86], ['🪨', 50, 94, 88], ['☁️', 36, 30, 10], ['🌾', 44, 60, 94]] },
-  { id: 'fair', name: 'Fun Fair', icon: '🎪', stickers: ['🎠', '🎡', '🎢', '🍿', '🍬'],
-    decor: [['🎪', 100, 5, 86], ['🎊', 50, 92, 12], ['✨', 40, 8, 20], ['🚩', 40, 90, 60], ['🎏', 54, 94, 88]] },
-  { id: 'picnic', name: 'Picnic', icon: '🧺', stickers: ['🥪', '🧃', '🍇', '🥨', '🐜'],
-    decor: [['☀️', 60, 90, 6], ['☁️', 44, 28, 9], ['🌳', 100, 5, 84], ['🧺', 60, 94, 88], ['🌼', 44, 50, 95]] },
-  { id: 'night', name: 'Night Sky', icon: '🌃', stickers: ['🌠', '🦇', '🔭', '🦗', '🏮'],
-    decor: [['✨', 44, 10, 10], ['✨', 36, 80, 16], ['☁️', 44, 45, 8], ['🌲', 90, 5, 86], ['🏡', 80, 93, 84]] },
+  { id: 'sky', name: 'Up in the Sky', icon: '🌤️', stickers: ['✈️', '🪁', '🦅', '🛩️', '🪂'] },
+  { id: 'desert', name: 'The Desert', icon: '🏜️', stickers: ['🐪', '🌵', '🦎', '🐫', '🏺'] },
+  { id: 'fair', name: 'Fun Fair', icon: '🎪', stickers: ['🎠', '🎡', '🎢', '🍿', '🍬'] },
+  { id: 'picnic', name: 'Picnic', icon: '🧺', stickers: ['🥪', '🧃', '🍇', '🥨', '🐜'] },
+  { id: 'night', name: 'Night Sky', icon: '🌃', stickers: ['🌠', '🦇', '🔭', '🦗', '🏮'] },
 ];
 // Stickers once every set is full (or for words beyond the sets), picked at random as before. Prize stickers come from here too.
 // Stickers earned before sets came in keep their emoji from this older, bigger list.

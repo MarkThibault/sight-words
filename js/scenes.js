@@ -11,17 +11,6 @@ function currentScene() {
   return id && unlockedScenes().includes(id) && findSet(id) ? id : null;
 }
 
-// A scene's faded emoji. `topOnly` keeps the ones in the top half, for the small preview on "set complete!".
-function sceneDecor(set, topOnly = false) {
-  return set.decor.filter(([, , , top]) => !topOnly || top < 50).map(([emoji, size, left, top]) => {
-    const el = make('span', '', emoji);
-    el.style.setProperty('--size', size);
-    el.style.left = `${left}%`;
-    el.style.top = `${top}%`;
-    return el;
-  });
-}
-
 // A set's stickers in order, with the ones not earned yet as dark shapes.
 function setShapes(set, className) {
   const earned = setStickersEarned(set);
@@ -32,17 +21,15 @@ function setShapes(set, className) {
   });
 }
 
-// The scene's background, from [data-bg] in style.css.
+// Which scene it is, for [data-bg="dots"] in style.css.
 function setSceneBackground(el, id) {
   el.dataset.bg = id || 'dots';
 }
 
-// Fills a scene's space with its picture, or with its faded emoji if it isn't drawn yet. `zoom` above 1 fits more of
-// the picture into a small space.
-function fillScene(decorEl, id, { zoom = 1, topOnly = false } = {}) {
+// Fills a scene's space with its picture. `zoom` above 1 fits more of the picture into a small space.
+function fillScene(decorEl, id, zoom = 1) {
   const art = id && sceneArt(id, Math.round(decorEl.clientWidth * zoom), Math.round(decorEl.clientHeight * zoom));
   decorEl.style.backgroundImage = art || '';
-  decorEl.replaceChildren(...(id && findSet(id).decor ? sceneDecor(findSet(id), topOnly) : []));
 }
 
 function renderScene() {
@@ -122,7 +109,7 @@ function sceneThumb(id, icon, name, locked, isCurrent) {
   thumb.setAttribute('aria-pressed', String(isCurrent));
   const lock = make('span', 'thumb-lock', '🔒');
   const art = make('span', 'thumb-icon', icon);
-  // An unlocked scene that's drawn shows its picture instead of its icon
+  // An unlocked scene shows its picture instead of its icon
   const picture = id && !locked && sceneArt(id, SCENE_THUMB_ART.width, SCENE_THUMB_ART.height);
   if (picture) thumb.style.backgroundImage = picture;
   thumb.classList.toggle('drawn', Boolean(picture));
@@ -172,7 +159,7 @@ function celebrateScene(set, done) {
   const overlay = els.sceneCelebration;
   const card = els.sceneCelebrationCard;
   overlay.hidden = false;
-  fillScene(els.sceneCelebrationDecor, set.id, { zoom: 2, topOnly: true }); // once it's showing, so it has a size
+  fillScene(els.sceneCelebrationDecor, set.id, 2); // once it's showing, so it has a size
   playEffect('sceneUnlocked');
   confetti();
   if (!reduceMotion) {
