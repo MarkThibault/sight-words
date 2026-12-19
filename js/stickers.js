@@ -25,6 +25,7 @@ function makeSticker({ key, emoji, label: text }) {
 }
 
 function renderStickers() {
+  renderBoxButton();
   const stickers = pageStickers();
   // New stickers wait inside the 🐵/🙈 switch until sticker play opens. They keep their spots, so nothing moves when they appear.
   const waiting = state.playing ? [] : waitingStickers();
@@ -71,7 +72,7 @@ function waitingStickers() {
 
 // Sticker play just opened: the stickers glide into the space the title leaves, the waiting ones pop onto the open page,
 // and anything still to fly in is already there. If a waiting sticker finished a set, the book opens at that set's page
-// and all its stickers pop out.
+// and all its stickers pop out. One with no room on its page goes into the 📦 box, which wiggles.
 function openStickersToSee() {
   clearTimeout(flyInTimer);
   state.stickersToFly = [];
@@ -81,10 +82,19 @@ function openStickersToSee() {
   const newPage = waiting.map(ownPage).filter(Boolean).pop();
   const turned = newPage && newPage !== openPage();
   if (turned) showPage(newPage);
-  waiting.filter((key) => !ownPage(key)).forEach((key) => putOnPage(key, openPage()));
+  waiting.forEach(putNewSticker);
   saveProgress();
   state.stickersToPop = turned ? pageStickers().map((sticker) => sticker.key) : waiting;
   glideStickers();
+}
+
+// A new sticker goes on the open page, unless it belongs on a page of its own, or into the box if that page is full.
+// Saved by the caller.
+function putNewSticker(key) {
+  const page = ownPage(key) || openPage();
+  const full = pageIsFull(page, key);
+  putOnPage(key, full ? IN_BOX : page);
+  if (full) playAnim(els.boxBtn, 'wiggle');
 }
 
 // Draws the stickers again, with the ones already on the board gliding from where they were to their new spots and size.
@@ -226,7 +236,7 @@ function pageSeed(page) {
 // its own buttons, so the stickers get the rest of the screen.
 function blockerRects() {
   const always = [els.playToggle, els.trophyBtn, els.shuffleBtn, els.scenesBtn];
-  const inPlay = [els.pageTurner];
+  const inPlay = [els.pageTurner, els.boxBtn];
   const outsidePlay = [els.homeCenter, els.starCount, els.trophyMeter, els.settingsBtn, els.recorderBtn, els.appVersion, els.updateBtn, els.devBtn];
   return [...always, ...(state.playing ? inPlay : outsidePlay)].filter((el) => !el.hidden).map(restingRect);
 }
@@ -253,10 +263,18 @@ function loadStickerSpots() {
   return {};
 }
 
+const stickerSpot = (x, y, when) => [+x.toFixed(4), +y.toFixed(4), when];
+
 function forgetStickerSpots(keys) {
   const spots = loadStickerSpots();
   keys.forEach((key) => delete spots[key]);
   writeStorage(STICKER_SPOTS_KEY, Object.keys(spots).length ? JSON.stringify(spots) : null);
+}
+
+// The finger is over 📦, so letting go puts the sticker away.
+function overBox(e) {
+  const box = els.boxBtn.getBoundingClientRect();
+  return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
 }
 
 function makeDraggable(el, key) {
@@ -288,18 +306,25 @@ function makeDraggable(el, key) {
       }
       el.style.left = `${x}px`;
       el.style.top = `${y}px`;
+      els.boxBtn.classList.toggle('open', overBox(ev));
     };
-    const drop = () => {
+    const drop = (ev) => {
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', drop);
       el.removeEventListener('pointercancel', drop);
       el.classList.remove('dragging');
+      els.boxBtn.classList.remove('open');
       if (!moved) return;
+      if (ev.type === 'pointerup' && overBox(ev)) {
+        putInBox(key);
+        playAnim(els.boxBtn, 'wiggle');
+        return;
+      }
       playEffect('stickerDown');
       const x = parseFloat(el.style.left);
       const y = parseFloat(el.style.top);
       const spots = loadStickerSpots();
-      spots[key] = [+(x / board.width).toFixed(4), +(y / board.height).toFixed(4), Date.now()];
+      spots[key] = stickerSpot(x / board.width, y / board.height, Date.now());
       writeStorage(STICKER_SPOTS_KEY, JSON.stringify(spots));
     };
     el.addEventListener('pointermove', move);
