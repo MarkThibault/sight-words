@@ -70,6 +70,7 @@ function openPanel() {
   renderSettings();
   els.backupNote.hidden = true;
   els.panel.showModal();
+  els.panelBody.scrollTop = 0; // once it's showing: while it's closed there's nothing to scroll, and it would keep its old place
 }
 
 function showPanelPage(page) {

@@ -297,3 +297,17 @@ test('the Guide opens with a short Start here for busy grown-ups', async ({ page
   await expect(start).toContainText('Save a copy');
   await expect(start).toContainText('each page');
 });
+
+test('the Grown-up corner always opens at the top, even if it was closed scrolled down', async ({ page }) => {
+  await openApp(page);
+  const scrolled = () => page.evaluate(() => els.panelBody.scrollTop);
+  await openGrownupCorner(page, 'words');
+  await page.evaluate(() => { els.panelBody.scrollTop = 300; });
+  expect(await scrolled()).toBe(300);
+  await page.goBack({ waitUntil: 'commit' });
+  await expect(page.locator('#parent-panel')).toBeHidden();
+  await openGrownupCorner(page);
+  expect(await scrolled()).toBe(0);
+  await page.locator('.gc-tab[data-page="words"]').click();
+  expect(await scrolled()).toBe(0);
+});
