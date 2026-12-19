@@ -170,7 +170,7 @@ function flyIntoSwitch(el, landSound) {
 function stickerSlots(count) {
   const W = els.board.clientWidth;
   const H = els.board.clientHeight;
-  const origin = els.board.getBoundingClientRect();
+  const origin = els.home.getBoundingClientRect(); // not the board, which slides as a page turns
   const blockers = blockerRects();
   let size = Math.min(150, Math.max(70, Math.min(W, H) / 5));
 
@@ -263,7 +263,7 @@ function makeDraggable(el, key) {
   el.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || !state.playing) return; // stickers only move in sticker play
     e.preventDefault();
-    const board = els.board.getBoundingClientRect();
+    const board = els.home.getBoundingClientRect(); // the same place and size, but never sliding
     const glide = el.getAnimations().find((anim) => anim.id === 'glide');
     if (glide) { // caught on its way to a new spot: it stays under the finger
       const rect = el.getBoundingClientRect();
