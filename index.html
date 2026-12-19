@@ -59,8 +59,9 @@
       <span id="page-name" class="page-name" aria-live="polite"></span>
       <button id="page-next" class="page-btn next" aria-label="Next page"></button>
     </div>
-    <!-- The sticker box, in sticker play: stickers not on any page. The count is how many are inside. -->
-    <button id="box-btn" class="box-btn" aria-label="Sticker box" title="Sticker box" hidden>📦<span id="box-count" class="box-count" aria-hidden="true" hidden></span></button>
+    <!-- The sticker box, in sticker play: stickers not on any page. It looks like a folder with four tiny stickers, and
+         turns into a garbage can while a sticker is dragged. -->
+    <button id="box-btn" class="box-btn" aria-label="My stickers" title="My stickers" hidden><span id="box-mini" class="box-mini" aria-hidden="true"></span><span class="box-bin" aria-hidden="true">🗑️</span></button>
     <!-- The sound recorder: only shown when running on this computer (it saves into the project folder) -->
     <!-- Developer tools: only shown on localhost (see js/devtools.js) -->
     <button id="dev-btn" class="settings-btn dev-btn" aria-label="Developer tools" title="Developer tools" hidden>🛠️</button>
@@ -207,7 +208,7 @@
   <!-- The open sticker box, along the bottom, so the page shows above it -->
   <dialog id="sticker-box" class="sticker-box" aria-labelledby="box-title">
     <div class="box-head">
-      <h2 id="box-title">📦 My stickers</h2>
+      <h2 id="box-title">My stickers</h2>
       <button id="box-close" class="box-close" aria-label="Close the box"></button>
     </div>
     <div id="box-list" class="box-list"></div>
@@ -353,7 +354,7 @@
           <p>The words are learned in a set order, starting with short, common ones like <i>I</i>, <i>a</i> and <i>the</i>. Every round and game (but <b>Check-up</b>) includes the next <span data-number="nextWords"></span> words your child doesn't have a star for yet, so they keep coming back until they're learned. They're under <b>Learning next</b> on the <b>Progress</b> page. The rest of the round mixes in other words, known and new. The <b>Words</b> page lists them all in that order.</p>
           <h4>Stars and stickers</h4>
           <p>Only <b>I know it!</b> earns a star, and every star comes with a sticker. New stickers fly into the <b>🐵 / 🙈</b> switch and wait there until your child opens it. The switch in the top-left corner opens your child's sticker corner: it hides the title, buttons and ⚙️, and brings out <b>🏆</b>, <b>🎲</b> (tidies the stickers) and <b>🖼️</b>. Stickers can only be dragged there, and the switch slides back to bring everything back. A red bubble on the switch counts what's waiting: new stickers, prizes to pick and new scenes. The other games are practice and never change stars or stickers. You can also give or take away a sticker on the <b>Words</b> page.</p>
-          <p>Stickers come in themed sets of <span data-number="setSize"></span>. The star pill at the bottom of the home screen shows the set being collected, and finishing it unlocks a new scene, like the beach or outer space. Each scene is a page with its own stickers: in the sticker corner, the arrows at the bottom turn the page, and <b>🖼️</b> shows them all. Your child can drag a sticker onto <b>📦</b> to put it away, and tap <b>📦</b> to put any sticker on the open page. A page can hold as many as they like.</p>
+          <p>Stickers come in themed sets of <span data-number="setSize"></span>. The star pill at the bottom of the home screen shows the set being collected, and finishing it unlocks a new scene, like the beach or outer space. Each scene is a page with its own stickers: in the sticker corner, the arrows at the bottom turn the page, and <b>🖼️</b> shows them all. The folder in the bottom-right corner holds all your child's stickers: tapping it lets them put any sticker on the open page. While a sticker is dragged, the folder turns into <b>🗑️</b>, which takes it off the page and puts it back in the folder, so stickers are never lost. A page can hold as many as they like.</p>
           <h4>Medals and trophies</h4>
           <p>Finishing a game of <b>Listen &amp; tap</b> or <b>Build the word</b> earns a medal: bronze just for finishing, silver for <span data-number="silver"></span>% of the points, and gold for every word right the first time. A game left partway earns nothing. After two games of the same kind in a row, that game waits until your child plays the other game or a reading round, so medals come from a mix of play.</p>
           <p>Each medal fills the trophy pill at the bottom of the home screen: 1 for bronze, 2 for silver and 3 for gold. Every <span data-number="medalsPerTrophy"></span> earns a trophy, and each trophy lets your child pick a prize sticker for the board, with a 🏆 tag instead of a word. Tap <b>🏆</b> in the sticker corner to see them all, or to pick a prize saved for later.</p>

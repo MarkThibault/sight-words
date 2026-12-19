@@ -1,18 +1,19 @@
 'use strict';
 
-// The 📦 sticker box, in the bottom-right corner of sticker play, holds the stickers that aren't on any page of the
+// The sticker box, the folder in the bottom-right corner of sticker play, holds the stickers that aren't on any page of the
 // sticker book. Opening it shows every sticker: a tap puts one on the open page, or back in the box if it's there
-// already. Dragging a sticker onto 📦 puts it away too. A page has no limit: that's up to the child.
+// already. While a sticker is dragged, the folder turns into a garbage can, which puts it away in the box too. A page has no limit: that's up to the child.
 
 const stickersInBox = () => boardStickers().filter((s) => stickerPage(s.key) === IN_BOX);
 
-// The count on 📦 is how many stickers are in it. Not red: nothing is waiting to be done.
+// The button looks like a folder of apps: up to four tiny stickers, the ones inside first (the last put away at the
+// front), then the newest of the rest.
 function renderBoxButton() {
-  const inside = stickersInBox().length;
-  els.boxBtn.hidden = boardStickers().length === 0;
-  els.boxCount.hidden = inside === 0;
-  els.boxCount.textContent = inside;
-  els.boxBtn.setAttribute('aria-label', inside ? `Sticker box, ${plural(inside, 'sticker')} inside` : 'Sticker box');
+  const all = boardStickers();
+  const inside = stickersInBox();
+  const rest = all.filter((s) => !inside.includes(s));
+  els.boxBtn.hidden = all.length === 0;
+  els.boxMini.replaceChildren(...[...inside.reverse(), ...rest.reverse()].slice(0, 4).map((s) => make('span', '', s.emoji)));
 }
 
 // ---------- In and out ----------

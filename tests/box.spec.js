@@ -1,4 +1,4 @@
-// The 📦 sticker box: any sticker can go on any page of the sticker book, as many as the child likes, and it holds the ones on no page.
+// The sticker box, a folder of tiny stickers: any sticker can go on any page of the sticker book, as many as the child likes, and it holds the ones on no page.
 'use strict';
 
 const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, SET_SIZE, openApp, savedProgress, starred } = require('./helpers');
@@ -36,10 +36,9 @@ test('a tap in the box puts a sticker on the page or back, and the others stay p
     expect(Math.abs(after[word][1] - before[word][1])).toBeLessThanOrEqual(1);
   }
 
-  // One of the page's own goes into the box, which counts it
+  // One of the page's own goes into the box
   await inBox(page, WORDS[0]).click();
   await expect(inBox(page, WORDS[0])).not.toHaveClass(/here/);
-  await expect(page.locator('#box-count')).toHaveText('1');
   expect((await savedProgress(page)).pages).toEqual({ [guest]: 'beach', [WORDS[0]]: 'box' });
   await page.locator('#box-close').click();
   expect(await shown(page)).toEqual([...WORDS.slice(1, SET_SIZE), guest].sort());
@@ -50,19 +49,27 @@ test('a tap in the box puts a sticker on the page or back, and the others stay p
   expect(await shown(page)).toEqual([...WORDS.slice(1, SET_SIZE), guest].sort());
 });
 
-test('dragging a sticker onto 📦 puts it away, and back closes the box first', async ({ page }) => {
+test('the folder turns into a garbage can while a sticker is dragged, dropping it there puts it away, and back closes the box first', async ({ page }) => {
   await openApp(page, { progress: beachAnd(0) });
   await page.locator('#play-toggle').click();
   await settled(page);
   const [word] = WORDS;
   const from = await page.locator('#sticker-board .sticker').filter({ has: page.locator('.sticker-word', { hasText: new RegExp(`^${word}$`) }) }).boundingBox();
   const to = await page.locator('#box-btn').boundingBox();
+  const bin = page.locator('#box-btn .box-bin');
+  await expect(bin).toBeHidden();
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
+  await expect(bin).toBeHidden(); // just a touch
+  await page.mouse.move(from.x + 60, from.y + 60, { steps: 3 });
+  await expect(bin).toBeVisible();
+  await expect(page.locator('#box-mini')).toBeHidden();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
   await expect(page.locator('#box-btn')).toHaveClass(/open/);
   await page.mouse.up();
-  await expect(page.locator('#box-count')).toHaveText('1');
+  await expect(bin).toBeHidden();
+  await expect(page.locator('#box-mini span').first()).toHaveText(beach.stickers[0]); // the one just put away
+  expect((await savedProgress(page)).pages).toEqual({ [word]: 'box' }); // kept, not thrown away
   expect(await shown(page)).toEqual(WORDS.slice(1, SET_SIZE).sort());
 
   await page.locator('#box-btn').click();
@@ -70,6 +77,18 @@ test('dragging a sticker onto 📦 puts it away, and back closes the box first',
   await page.goBack({ waitUntil: 'commit' });
   await expect(page.locator('#sticker-box')).toBeHidden();
   await expect(page.locator('#play-toggle')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('the folder shows up to four tiny stickers, the ones inside first, and no number', async ({ page }) => {
+  const progress = beachAnd(3);
+  const [first, second] = WORDS.slice(SET_SIZE);
+  progress.pages = { [first]: 'box', [second]: 'box' };
+  await openApp(page, { progress });
+  await page.locator('#play-toggle').click();
+  const minis = page.locator('#box-mini span');
+  await expect(minis).toHaveCount(4);
+  expect((await minis.allTextContents()).slice(0, 2).sort()).toEqual([progress.words[first].sticker, progress.words[second].sticker].sort());
+  expect(await page.locator('#box-btn').innerText()).not.toMatch(/\d/);
 });
 
 test('a page takes any number of stickers, all the same size, and none right on top of another', async ({ page }) => {
@@ -88,8 +107,7 @@ test('a page takes any number of stickers, all the same size, and none right on 
   expect(closest).toBeGreaterThan(alone * 0.35);
   const { width, height } = page.viewportSize();
   expect(all.filter(({ x, y }) => x < alone / 2 || y < alone / 2 || x > width - alone / 2 || y > height - alone / 2)).toEqual([]); // none off the edge
-  await page.locator('#play-toggle').click();
-  await expect(page.locator('#box-count')).toBeHidden(); // none were put in the box
+  expect((await savedProgress(page)).pages).toBeUndefined(); // none were put in the box
 });
 
 test('a new sticker lands on a page that already has many, and the box keeps what the child put there', async ({ page }) => {
@@ -138,5 +156,5 @@ test('a finished set comes out of the box onto its new page', async ({ page }) =
   await page.locator('#play-toggle').click();
   await expect(page.locator('#page-name')).toContainText(space.name);
   expect(await shown(page)).toEqual(WORDS.slice(20, 25).sort());
-  await expect(page.locator('#box-count')).toBeHidden();
+  expect((await savedProgress(page)).pages).toBeUndefined(); // nothing left in the box
 });
