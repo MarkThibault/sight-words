@@ -37,10 +37,18 @@ function setSceneBackground(el, id) {
   el.dataset.bg = id || 'dots';
 }
 
+// Fills a scene's space with its picture, or with its faded emoji if it isn't drawn yet. `zoom` above 1 fits more of
+// the picture into a small space.
+function fillScene(decorEl, id, { zoom = 1, topOnly = false } = {}) {
+  const art = id && sceneArt(id, Math.round(decorEl.clientWidth * zoom), Math.round(decorEl.clientHeight * zoom));
+  decorEl.style.backgroundImage = art || '';
+  decorEl.replaceChildren(...(id && findSet(id).decor ? sceneDecor(findSet(id), topOnly) : []));
+}
+
 function renderScene() {
   const id = currentScene();
   setSceneBackground(els.home, id);
-  els.sceneDecor.replaceChildren(...(id ? sceneDecor(findSet(id)) : []));
+  fillScene(els.sceneDecor, id);
   els.scenesBtn.hidden = unlockedScenes().length === 0;
   // New scenes not looked at yet: a red bubble on 🖼️ says how many
   const toTry = scenesToTry().length;
@@ -73,6 +81,7 @@ function setsLeftLine() {
 
 // ---------- The 🖼️ tray ----------
 
+const SCENE_THUMB_ART = { width: 560, height: 420 }; // drawn this big, then shrunk into the tray's little pictures
 let lockedHintTimer = null;
 let sceneHintTimer = null;
 
@@ -113,8 +122,12 @@ function sceneThumb(id, icon, name, locked, isCurrent) {
   thumb.setAttribute('aria-pressed', String(isCurrent));
   const lock = make('span', 'thumb-lock', '🔒');
   const art = make('span', 'thumb-icon', icon);
+  // An unlocked scene that's drawn shows its picture instead of its icon
+  const picture = id && !locked && sceneArt(id, SCENE_THUMB_ART.width, SCENE_THUMB_ART.height);
+  if (picture) thumb.style.backgroundImage = picture;
+  thumb.classList.toggle('drawn', Boolean(picture));
   if (locked) thumb.append(lock);
-  thumb.append(art);
+  if (!picture) thumb.append(art);
   thumb.addEventListener('click', () => {
     if (locked) {
       // The icon and 🔒 wiggle, not the whole picture: its corners would poke out of the tray and show scroll bars.
@@ -152,7 +165,6 @@ function celebrateScene(set, done) {
   state.celebrating = true;
   els.sceneCelebrationTitle.textContent = `🎉 ${set.name.replace(/^The /, '')} set complete!`;
   setSceneBackground(els.sceneCelebrationPreview, set.id);
-  els.sceneCelebrationDecor.replaceChildren(...sceneDecor(set, true));
   els.sceneCelebrationName.textContent = `New scene: ${set.name}`;
   els.sceneCelebrationSet.replaceChildren(...setStickers(set).map((emoji) => {
     return make('span', '', emoji);
@@ -160,6 +172,7 @@ function celebrateScene(set, done) {
   const overlay = els.sceneCelebration;
   const card = els.sceneCelebrationCard;
   overlay.hidden = false;
+  fillScene(els.sceneCelebrationDecor, set.id, { zoom: 2, topOnly: true }); // once it's showing, so it has a size
   playEffect('sceneUnlocked');
   confetti();
   if (!reduceMotion) {

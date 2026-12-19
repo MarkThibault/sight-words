@@ -56,9 +56,41 @@ test('there are enough sticker sets for every word, each with its own stickers a
     expect(set.stickers, set.id).toHaveLength(SET_SIZE);
     // never a prize sticker, and the scene's own icon and emoji are never mistaken for a sticker
     for (const sticker of set.stickers) expect(STICKER_EMOJI, `${set.id}: ${sticker}`).not.toContain(sticker);
-    for (const emoji of [set.icon, ...set.decor.map(([e]) => e)]) expect(setStickers, `${set.id}: ${emoji}`).not.toContain(emoji);
+    for (const emoji of [set.icon, ...(set.decor || []).map(([e]) => e)]) expect(setStickers, `${set.id}: ${emoji}`).not.toContain(emoji);
   }
 
+  // A scene not drawn yet has faded emoji and a background. The drawn ones are checked in the next test.
   const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-  for (const set of STICKER_SETS) expect(css, set.id).toContain(`[data-bg="${set.id}"]`);
+  for (const set of STICKER_SETS.filter((s) => s.decor)) expect(css, set.id).toContain(`[data-bg="${set.id}"]`);
+});
+
+test('every scene without faded emoji is drawn, on any shape of screen', async ({ page }) => {
+  await openApp(page);
+  const problems = await page.evaluate(() => STICKER_SETS.filter((set) => !set.decor).flatMap((set) =>
+    [[360, 640], [1024, 768], [844, 390]].flatMap(([W, H]) => {
+      const art = sceneArt(set.id, W, H);
+      if (!art) return `${set.id} isn't drawn`;
+      const svg = decodeURIComponent(art.slice('url("data:image/svg+xml,'.length, -2));
+      const broken = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror');
+      return broken || /NaN|undefined|Infinity/.test(svg) ? `${set.id} at ${W}x${H} is broken` : [];
+    })));
+  expect(problems).toEqual([]);
+});
+
+test('a drawn scene fits the screen, again after it turns, and shows in the tray once unlocked', async ({ page }) => {
+  await openApp(page, { progress: { words: {}, scenes: ['beach'], scene: 'beach' } });
+  const drawnSize = () => page.evaluate(() =>
+    (/width%3D%22(\d+)%22%20height%3D%22(\d+)/.exec(els.sceneDecor.style.backgroundImage) || []).slice(1).map(Number));
+  const { width, height } = page.viewportSize();
+  expect(await drawnSize()).toEqual([width, height]);
+  await page.setViewportSize({ width: height, height: width });
+  await expect.poll(drawnSize).toEqual([height, width]);
+
+  await page.locator('#play-toggle').click();
+  await page.locator('#scenes-btn').click();
+  const picture = (name) => thumb(page, name).evaluate((el) => el.style.backgroundImage.startsWith('url('));
+  expect(await picture(beach.name)).toBe(true);
+  expect(await picture(space.name)).toBe(false); // locked: still a surprise
+  await thumb(page, 'Dots').click();
+  expect(await page.evaluate(() => els.sceneDecor.style.backgroundImage)).toBe('');
 });

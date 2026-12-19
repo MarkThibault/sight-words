@@ -91,10 +91,14 @@ async function init() {
   els.welcomeGo.addEventListener('click', () => els.welcome.close());
   els.welcome.addEventListener('close', closeWelcome); // by its button or back
 
-  // Words are sized to fit their card, and stickers placed around the title and buttons, so both are measured again
-  // when the window changes size or a font arrives late (the kid-friendly font, on a slow first visit), which changes
-  // the size of the text around them.
-  const refit = () => (els.home.hidden ? fitAllWords() : renderStickers());
+  // Words are sized to fit their card, scenes drawn to fit the screen, and stickers placed around the title and
+  // buttons, so they're measured again when the window changes size or a font arrives late (the kid-friendly font, on
+  // a slow first visit), which changes the size of the text around them.
+  const refit = () => {
+    if (els.home.hidden) { fitAllWords(); return; }
+    renderScene(); // drawn to fit the screen
+    renderStickers();
+  };
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
