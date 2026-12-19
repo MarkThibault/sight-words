@@ -61,7 +61,8 @@ test('new stickers wait to fly in while a pop-up is open', async ({ page }) => {
 
   // The next time the home screen shows, it flies in and the switch counts it
   await page.locator('#start-btn').click();
+  const flying = page.waitForFunction(() => document.querySelector('body > .sticker.flying')); // looks every frame: the flight is short
   await page.locator('#home-btn').click();
-  await expect(page.locator('body > .sticker.flying')).toHaveCount(1);
+  await flying;
   await expect(page.locator('#play-badge')).toHaveText('1', { timeout: 5_000 });
 });
