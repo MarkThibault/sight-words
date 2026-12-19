@@ -7,7 +7,8 @@
 
 const BACKUP_APP = 'sight-words';
 // The copy's format. Raise it when what's saved changes, never lower it: this app turns away copies newer than it knows.
-const BACKUP_VERSION = 1;
+// 2: the sticker book's pages (2026-12). A version 1 copy loads as it is: its stickers are found on their usual pages.
+const BACKUP_VERSION = 2;
 const BACKUP_KEYS = [STORAGE_KEY, OFF_WORDS_KEY, STICKER_SPOTS_KEY, STICKER_SEED_KEY, SETTINGS_KEY];
 let backupToLoad = null; // the copy waiting for "Yes, load it"
 

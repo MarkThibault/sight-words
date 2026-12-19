@@ -34,11 +34,16 @@ test('a round of Let\'s Read fills the sticker sets in order and unlocks their s
   // The switch's red bubble counts the stickers waiting inside it and the two new scenes
   await expect(page.locator('#play-badge')).toHaveText(String(total + 2));
 
-  // Sticker play opens the switch, and the stickers pop onto the board
+  // Sticker play opens the switch at the newest set's page, and its stickers pop out. 🖼️ still counts the other one
   await expect(page.locator('#sticker-board .sticker')).toHaveCount(0);
   await page.locator('#play-toggle').click();
-  await expect(page.locator('#sticker-board .sticker')).toHaveCount(total);
-  await expect(page.locator('#scenes-badge')).toHaveText('2');
+  await expect(page.locator('#page-name')).toContainText(space.name);
+  await expect(page.locator('#sticker-board .sticker')).toHaveCount(SET_SIZE);
+  await expect(page.locator('#scenes-badge')).toHaveText('1');
+  await page.locator('#page-prev').click();
+  await expect(page.locator('#page-name')).toContainText(beach.name);
+  await expect(page.locator('#sticker-board .sticker')).toHaveCount(SET_SIZE);
+  await expect(page.locator('#scenes-badge')).toBeHidden();
 });
 
 test('a sticker taken away leaves a gap that the next star fills, and the scene stays unlocked', async ({ page }) => {

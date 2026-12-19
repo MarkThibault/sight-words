@@ -4,7 +4,7 @@
 // State that only one file uses lives in that file instead.
 
 const els = {
-  home: $('home'), practice: $('practice'), board: $('sticker-board'), homeCenter: $('home-center'),
+  home: $('home'), practice: $('practice'), board: $('sticker-board'), pageTurner: $('page-turner'), pagePrev: $('page-prev'), pageNext: $('page-next'), pageName: $('page-name'), homeCenter: $('home-center'),
   start: $('start-btn'), checkupBtn: $('checkup-btn'), timedBtn: $('timed-btn'), bestTime: $('best-time'),
   stickerHint: $('sticker-hint'), starCount: $('star-count'), trophyMeter: $('trophy-meter'), homeMedal: $('home-medal'), trophyCount: $('trophy-count'), starSet: $('star-set'), starScene: $('star-scene'), settingsBtn: $('settings-btn'), holdTip: $('hold-tip'), holdText: $('hold-text'), holdBar: $('hold-bar'), playToggle: $('play-toggle'), playKnob: $('play-knob'), playBadge: $('play-badge'), recorderBtn: $('recorder-btn'), shuffleBtn: $('shuffle-btn'), shuffleDie: $('shuffle-die'), shuffleShadow: $('shuffle-shadow'), scenesBtn: $('scenes-btn'), scenesBadge: $('scenes-badge'), sceneDecor: $('scene-decor'), appVersion: $('app-version'), updateBtn: $('update-btn'), devBtn: $('dev-btn'), devPanel: $('dev-panel'),
   homeBtn: $('home-btn'), timer: $('timer'), mini: $('progress-mini'),

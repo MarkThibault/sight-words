@@ -40,6 +40,11 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 
 - [ ] T/P: open and close the 🐵/🙈 switch with many stickers. They glide into the middle and get bigger, then glide back around the title, smoothly. Dragged ones keep their spots, and 🎲 still slides them all.
 
+## The sticker book
+
+- [ ] T/P: in sticker play, ◀ and ▶ turn the pages smoothly, and are easy for a child to tap. Each page has its own big stickers, and they're where they were left.
+- [ ] T: finish a set (🛠️ **One star from a set** on the computer), then open sticker play: it opens at the new page and the five stickers pop out.
+
 ## Updates
 
 - [ ] I (phone): with the app left open in the background after a new version is merged, switch back to it. **Update** either installs by itself or, when tapped, shows "Updating…" and comes back on the new version. It never sits there doing nothing.

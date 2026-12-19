@@ -5,12 +5,15 @@
 // A word's sticker, as the board draws it.
 const wordSticker = (word) => ({ key: word, emoji: stickerFor(word), label: word, at: stats(word).knownAt });
 
-// Everything on the board, oldest first: word stickers (from stars) and prize stickers (from trophies, with a 🏆 tag).
+// Every sticker earned, oldest first: word stickers (from stars) and prize stickers (from trophies, with a 🏆 tag).
 // Oldest first, so stickers stay put as new ones are added.
 function boardStickers() {
   const prizes = prizeStickers().map((p, i) => ({ key: `prize-${i}`, emoji: p.emoji, label: '🏆', at: p.at }));
   return [...knownWords().map(wordSticker), ...prizes].sort((a, b) => a.at - b.at);
 }
+
+// The ones on the open page of the sticker book.
+const pageStickers = () => boardStickers().filter((sticker) => stickerPage(sticker.key) === openPage());
 
 function makeSticker({ key, emoji, label: text }) {
   const h = hash(key);
@@ -22,7 +25,7 @@ function makeSticker({ key, emoji, label: text }) {
 }
 
 function renderStickers() {
-  const stickers = boardStickers();
+  const stickers = pageStickers();
   // New stickers wait inside the 🐵/🙈 switch until sticker play opens. They keep their spots, so nothing moves when they appear.
   const waiting = state.playing ? [] : waitingStickers();
 
@@ -60,22 +63,27 @@ function renderStickers() {
 // unlocked gets its "set complete!" celebration, which shrinks into the switch, and is counted on 🖼️ until the scene
 // tray is opened.
 
-// The waiting stickers still on the board (a grown-up may have taken one away since).
+// The waiting stickers the child still has (a grown-up may have taken one away since).
 function waitingStickers() {
   const keys = new Set(boardStickers().map((s) => s.key));
   return stickersToSee().filter((key) => keys.has(key));
 }
 
-// Sticker play just opened: the stickers glide into the space the title leaves, the waiting ones pop onto the board,
-// and anything still to fly in is already there.
+// Sticker play just opened: the stickers glide into the space the title leaves, the waiting ones pop onto the open page,
+// and anything still to fly in is already there. If a waiting sticker finished a set, the book opens at that set's page
+// and all its stickers pop out.
 function openStickersToSee() {
   clearTimeout(flyInTimer);
   state.stickersToFly = [];
   state.scenesToFly = [];
   const waiting = waitingStickers();
   delete state.progress.stickersToSee;
+  const newPage = waiting.map(ownPage).filter(Boolean).pop();
+  const turned = newPage && newPage !== openPage();
+  if (turned) showPage(newPage);
+  waiting.filter((key) => !ownPage(key)).forEach((key) => putOnPage(key, openPage()));
   saveProgress();
-  if (waiting.length) state.stickersToPop = waiting;
+  state.stickersToPop = turned ? pageStickers().map((sticker) => sticker.key) : waiting;
   glideStickers();
 }
 
@@ -185,7 +193,7 @@ function stickerSlots(count) {
       }
     }
     if (free.length >= count || size <= STICKER_MIN_SIZE) {
-      const rand = mulberry32(Number(readStorage(STICKER_SEED_KEY)) || 7);
+      const rand = mulberry32(pageSeed(openPage()));
       const order = [...shuffle(free, rand), ...shuffle(covered, rand)];
       const slots = Array.from({ length: count }, (_, i) => {
         const p = order[i % order.length];
@@ -198,12 +206,29 @@ function stickerSlots(count) {
   }
 }
 
+// Which random grid a page is laid out on. Saved as { all: 7, beach: 1234 }: 🎲 picks a new one for the open page, and
+// the others stay as they are. Before the sticker book it was one number for every sticker, which still works as `all`.
+function loadStickerSeeds() {
+  try {
+    const seeds = JSON.parse(readStorage(STICKER_SEED_KEY));
+    if (typeof seeds === 'number') return { all: seeds };
+    if (seeds && typeof seeds === 'object') return seeds;
+  } catch (e) { /* corrupt: back to the usual grids */ }
+  return {};
+}
+
+function pageSeed(page) {
+  const seeds = loadStickerSeeds();
+  return seeds[page] || ((seeds.all || 7) ^ (page === DOTS_PAGE ? 0 : hash(page))); // so no two pages look the same
+}
+
 // The title, buttons and counters on the home screen, which stickers stay out from behind. Sticker play hides all but
 // its own buttons, so the stickers get the rest of the screen.
 function blockerRects() {
   const always = [els.playToggle, els.trophyBtn, els.shuffleBtn, els.scenesBtn];
+  const inPlay = [els.pageTurner];
   const outsidePlay = [els.homeCenter, els.starCount, els.trophyMeter, els.settingsBtn, els.recorderBtn, els.appVersion, els.updateBtn, els.devBtn];
-  return [...always, ...(state.playing ? [] : outsidePlay)].filter((el) => !el.hidden).map(restingRect);
+  return [...always, ...(state.playing ? inPlay : outsidePlay)].filter((el) => !el.hidden).map(restingRect);
 }
 
 // Where an element sits without its slide (its CSS translate). Outside sticker play, 🏆 🎲 and 🖼️ are slid away
@@ -217,7 +242,8 @@ function restingRect(el) {
 
 // ---------- Dragging ----------
 // Saved as { key: [x, y, when] }, with x and y as fractions of the screen so they fit any screen size.
-// The key is the word, or "prize-0", "prize-1"… for prize stickers.
+// The key is the word, or "prize-0", "prize-1"… for prize stickers. A sticker is on one page at a time, so each page
+// remembers its own.
 
 function loadStickerSpots() {
   try {
@@ -225,6 +251,12 @@ function loadStickerSpots() {
     if (spots && typeof spots === 'object') return spots;
   } catch (e) { /* corrupt: back to the usual layout */ }
   return {};
+}
+
+function forgetStickerSpots(keys) {
+  const spots = loadStickerSpots();
+  keys.forEach((key) => delete spots[key]);
+  writeStorage(STICKER_SPOTS_KEY, Object.keys(spots).length ? JSON.stringify(spots) : null);
 }
 
 function makeDraggable(el, key) {
@@ -276,10 +308,12 @@ function makeDraggable(el, key) {
   });
 }
 
-// Forgets where stickers were dragged and slides them onto a new random grid.
+// Forgets where the open page's stickers were dragged and slides them onto a new random grid. The other pages stay as
+// they are.
 function shuffleStickers() {
-  writeStorage(STICKER_SPOTS_KEY, null);
-  writeStorage(STICKER_SEED_KEY, String(1 + Math.floor(Math.random() * 1e9)));
+  forgetStickerSpots(pageStickers().map((sticker) => sticker.key));
+  const seed = 1 + Math.floor(Math.random() * 1e9);
+  writeStorage(STICKER_SEED_KEY, JSON.stringify({ ...loadStickerSeeds(), [openPage()]: seed }));
   glideStickers();
   playEffect('diceRoll');
   playAnim(els.shuffleDie, 'roll');

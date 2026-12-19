@@ -1,8 +1,8 @@
 'use strict';
 
 // Scenes: the backgrounds behind the sticker board. Finishing a sticker set (see progress.js) unlocks its scene,
-// celebrated with a short "set complete!" card that shrinks into the 🐵/🙈 switch. The 🖼️ button picks between the scenes unlocked so far,
-// and the dots are free.
+// celebrated with a short "set complete!" card that shrinks into the 🐵/🙈 switch. Each unlocked scene is a page of the
+// sticker book, after the dots, which are free. In sticker play, ◀ and ▶ turn the page and 🖼️ shows them all.
 // Also the star pill at the bottom of the home screen, which shows the set being collected.
 
 // The scene showing, or null for the dots.
@@ -49,6 +49,8 @@ function renderScene() {
   const id = currentScene();
   setSceneBackground(els.home, id);
   fillScene(els.sceneDecor, id);
+  els.pageTurner.hidden = bookPages().length === 1;
+  els.pageName.textContent = id ? `${findSet(id).icon} ${findSet(id).name}` : '⭐ Dots';
   els.scenesBtn.hidden = unlockedScenes().length === 0;
   // New scenes not looked at yet: a red bubble on 🖼️ says how many
   const toTry = scenesToTry().length;
@@ -148,13 +150,31 @@ function sceneThumb(id, icon, name, locked, isCurrent) {
   return thumb;
 }
 
-// Switches the background. The stickers stay where they are.
+// Opens a page of the sticker book: its scene and its own stickers.
 function chooseScene(id) {
-  if (id) state.progress.scene = id;
-  else delete state.progress.scene;
-  markSceneTried(id);
+  showPage(id || DOTS_PAGE);
   saveProgress();
+  renderStickers();
+}
+
+// Changes the scene. The caller saves and draws the stickers.
+function showPage(page) {
+  if (page === DOTS_PAGE) delete state.progress.scene;
+  else state.progress.scene = page;
+  markSceneTried(page);
   renderScene();
+}
+
+// ◀ and ▶: the page before (-1) or after (1), around from the last to the first. The page slides in from that side.
+function turnPage(by) {
+  const pages = bookPages();
+  const page = pages[(pages.indexOf(openPage()) + by + pages.length) % pages.length];
+  chooseScene(page === DOTS_PAGE ? null : page);
+  if (reduceMotion) return;
+  for (const el of [els.sceneDecor, els.board]) {
+    el.animate([{ translate: `${by * 18}% 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }],
+      { duration: PAGE_TURN_MS, easing: 'ease-out' });
+  }
 }
 
 // ---------- "Set complete!" ----------

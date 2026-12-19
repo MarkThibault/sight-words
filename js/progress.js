@@ -6,11 +6,14 @@
 //          bestTime: { ms: 95000, count: 24 },
 //          medals: 13,
 //          scenes: ["beach"], scene: "beach", scenesToTry: ["space"], stickersToSee: ["the", "prize-0"],
+//          pages: { "can": "beach", "prize-0": "beach" },
 //          prizes: [{ emoji: "🐶", at: 1729700000000 }],
 //          lastGame: { game: "listen", inARow: 2 },
 //          daysPlayed: ["2026-11-16", "2026-11-17"] }
 // A sticker without `set` was earned before sticker sets, and doesn't count toward one.
-// `scene` is the scene showing (none means the dots), and `scenesToTry` are the new scenes not looked at yet, counted on 🖼️.
+// `scene` is the scene showing, which is the open page of the sticker book (none means the dots).
+// `pages` are the pages stickers were put on, for the ones that aren't on their usual page (see "The sticker book").
+// `scenesToTry` are the new scenes not looked at yet, counted on 🖼️.
 // `stickersToSee` are stickers earned outside sticker play, waiting inside the 🐵/🙈 switch until it's next opened.
 // `prizes` are the prize stickers picked with trophies, one per trophy, in the order they were picked.
 // `lastGame` is the game finished most recently and how many times in a row; a finished reading round clears it.
@@ -89,6 +92,7 @@ function setKnown(word, known, byGrownup = false) {
   } else {
     delete s.sticker;
     delete s.set;
+    putOnPage(word, null);
   }
   saveProgress();
 }
@@ -155,9 +159,48 @@ function markSceneTried(id) {
 function unlockScene(id) {
   if (unlockedScenes().includes(id)) return;
   state.progress.scenes = [...unlockedScenes(), id];
+  gatherSet(id);
   markSceneToTry(id); // counted on 🖼️ until it's seen
   state.scenesToFly.push(id); // its icon flies into the 🐵/🙈 switch on the home screen
   saveProgress();
+}
+
+// ---------- The sticker book ----------
+// Every unlocked scene is a page, after the dots, and each sticker is on one page. A finished set's stickers are on
+// their scene's page. The others (the set being collected, prizes, and stickers from before sets) are on the dots,
+// or on the page that was open when they arrived, which is saved in `pages`. Saves from before the book have no `pages`,
+// and need nothing else: their stickers are found on their usual pages, in the spots they were dragged to.
+
+const DOTS_PAGE = 'dots';
+const bookPages = () => [DOTS_PAGE, ...STICKER_SETS.map((set) => set.id).filter((id) => unlockedScenes().includes(id))];
+const openPage = () => currentScene() || DOTS_PAGE;
+
+// The scene a sticker belongs to, once its set has been finished. null for the others.
+function ownPage(key) {
+  const word = state.progress.words[key]; // a prize sticker's key isn't a word
+  return word && word.set && unlockedScenes().includes(word.set) ? word.set : null;
+}
+
+function stickerPage(key) {
+  const put = (state.progress.pages || {})[key];
+  return put && bookPages().includes(put) ? put : ownPage(key) || DOTS_PAGE;
+}
+
+// Puts a sticker on a page. null puts it back on its usual one. Saved by the caller.
+function putOnPage(key, page) {
+  const pages = { ...state.progress.pages };
+  if (page && page !== (ownPage(key) || DOTS_PAGE)) pages[key] = page;
+  else delete pages[key];
+  if (Object.keys(pages).length) state.progress.pages = pages;
+  else delete state.progress.pages;
+}
+
+// A set was just finished: its stickers leave the pages they were collected on and come together on their new one,
+// laid out fresh. Saved by the caller.
+function gatherSet(id) {
+  const words = Object.keys(state.progress.words).filter((word) => stats(word).set === id);
+  words.forEach((word) => putOnPage(word, null));
+  forgetStickerSpots(words);
 }
 
 // A best time only counts for a word list of the same size, so adding words starts a fresh record.
