@@ -488,7 +488,6 @@ h1 {
 /* stickers can be picked up and moved around the home screen, only in sticker play; otherwise they stay put */
 #home.playing .sticker-board .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
 .sticker.dragging { z-index: 3; cursor: grabbing; scale: 1.15; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.2)); transition: scale 0.1s; }
-.sticker.gliding { transition: left 0.5s ease-in-out, top 0.5s ease-in-out, width 0.5s, height 0.5s, margin 0.5s; }
 
 /* ---------- Buttons ---------- */
 
