@@ -66,7 +66,8 @@ function waitingStickers() {
   return stickersToSee().filter((key) => keys.has(key));
 }
 
-// Sticker play just opened: the waiting stickers pop onto the board, and anything still to fly in is already there.
+// Sticker play just opened: the stickers glide into the space the title leaves, the waiting ones pop onto the board,
+// and anything still to fly in is already there.
 function openStickersToSee() {
   clearTimeout(flyInTimer);
   state.stickersToFly = [];
@@ -74,9 +75,28 @@ function openStickersToSee() {
   const waiting = waitingStickers();
   delete state.progress.stickersToSee;
   saveProgress();
-  if (!waiting.length) return;
-  state.stickersToPop = waiting;
+  if (waiting.length) state.stickersToPop = waiting;
+  glideStickers();
+}
+
+// Draws the stickers again, with the ones already on the board gliding from where they were to their new spots and size.
+function glideStickers() {
+  const middle = (el) => {
+    const rect = el.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  };
+  const oldSize = parseFloat(els.board.style.getPropertyValue('--s'));
+  const before = new Map([...els.board.children].map((el) => [el.dataset.key, middle(el)]));
   renderStickers();
+  if (reduceMotion) return;
+  const resize = oldSize / parseFloat(els.board.style.getPropertyValue('--s'));
+  for (const el of els.board.children) {
+    const from = before.get(el.dataset.key);
+    if (!from || el.classList.contains('pop')) continue;
+    const to = middle(el);
+    el.animate([{ translate: `${from.x - to.x}px ${from.y - to.y}px`, scale: resize }, { translate: '0 0', scale: 1 }],
+      { id: 'glide', duration: STICKER_GLIDE_MS, easing: 'ease-in-out' });
+  }
 }
 
 let flyInTimer = null;
@@ -137,7 +157,7 @@ function flyIntoSwitch(el, landSound) {
   });
 }
 
-// Lay the screen out as a grid of sticker-sized cells, skipping cells behind the title and buttons.
+// Lay the screen out as a grid of sticker-sized cells, skipping cells behind the title and buttons that are showing.
 // Cells are taken in a fixed random order, so stickers stay put as more are added (🎲 picks a new order).
 function stickerSlots(count) {
   const W = els.board.clientWidth;
@@ -178,9 +198,13 @@ function stickerSlots(count) {
   }
 }
 
-// The title, buttons and counters on the home screen, which stickers stay out from behind.
-const blockerRects = () => [els.homeCenter, els.starCount, els.trophyMeter, els.settingsBtn, els.playToggle, els.recorderBtn, els.shuffleBtn, els.scenesBtn, els.trophyBtn, els.appVersion, els.updateBtn, els.devBtn]
-  .filter((el) => !el.hidden).map(restingRect);
+// The title, buttons and counters on the home screen, which stickers stay out from behind. Sticker play hides all but
+// its own buttons, so the stickers get the rest of the screen.
+function blockerRects() {
+  const always = [els.playToggle, els.trophyBtn, els.shuffleBtn, els.scenesBtn];
+  const outsidePlay = [els.homeCenter, els.starCount, els.trophyMeter, els.settingsBtn, els.recorderBtn, els.appVersion, els.updateBtn, els.devBtn];
+  return [...always, ...(state.playing ? [] : outsidePlay)].filter((el) => !el.hidden).map(restingRect);
+}
 
 // Where an element sits without its slide (its CSS translate). Outside sticker play, 🏆 🎲 and 🖼️ are slid away
 // behind the 🐵/🙈 switch, but stickers have to stay clear of the spot they slide out to.
@@ -208,6 +232,13 @@ function makeDraggable(el, key) {
     if (e.button > 0 || !state.playing) return; // stickers only move in sticker play
     e.preventDefault();
     const board = els.board.getBoundingClientRect();
+    const glide = el.getAnimations().find((anim) => anim.id === 'glide');
+    if (glide) { // caught on its way to a new spot: it stays under the finger
+      const rect = el.getBoundingClientRect();
+      el.style.left = `${rect.left + rect.width / 2 - board.left}px`;
+      el.style.top = `${rect.top + rect.height / 2 - board.top}px`;
+      glide.cancel();
+    }
     const start = { x: parseFloat(el.style.left), y: parseFloat(el.style.top) };
     const grab = { x: e.clientX - board.left - start.x, y: e.clientY - board.top - start.y };
     let moved = false;
@@ -245,22 +276,11 @@ function makeDraggable(el, key) {
   });
 }
 
-// Forgets where stickers were dragged and slides them onto a new random grid around the title.
+// Forgets where stickers were dragged and slides them onto a new random grid.
 function shuffleStickers() {
   writeStorage(STICKER_SPOTS_KEY, null);
   writeStorage(STICKER_SEED_KEY, String(1 + Math.floor(Math.random() * 1e9)));
-  const stickers = boardStickers();
-  const slots = stickerSlots(stickers.length);
-  els.board.style.setProperty('--s', `${slots.size}px`);
-  stickers.forEach(({ key }, i) => {
-    const el = [...els.board.children].find((s) => s.dataset.key === key);
-    if (!el) return;
-    el.classList.remove('pop');
-    el.classList.add('gliding');
-    el.style.left = `${slots[i].x}px`;
-    el.style.top = `${slots[i].y}px`;
-    setTimeout(() => el.classList.remove('gliding'), 600);
-  });
+  glideStickers();
   playEffect('diceRoll');
   playAnim(els.shuffleDie, 'roll');
   playAnim(els.shuffleShadow, 'roll-shadow');

@@ -76,6 +76,61 @@ test('in sticker play, stickers stay out from behind 🏆 🎲 and 🖼️', asy
   expect(behind).toEqual([]);
 });
 
+// The title panel is hidden in sticker play, so the stickers spread out into the middle and get bigger, then go back
+// around the title when the switch is slid back. One the child has dragged keeps its spot either way.
+test('in sticker play, stickers use the middle of the screen and are bigger', async ({ page }) => {
+  const scenes = STICKER_SETS.map((set) => set.id);
+  const [dragged] = WORDS;
+  await openApp(page, { progress: { words: starred(WORDS.slice(0, 31)), scenes }, stickerSeed: 7,
+    stickerSpots: { [dragged]: [0.5, 0.9, 1] } });
+  await page.waitForLoadState('load');
+  const board = () => page.evaluate((key) => {
+    const title = els.homeCenter.getBoundingClientRect();
+    const stickers = [...els.board.querySelectorAll('.sticker')];
+    const draggedOne = stickers.find((el) => el.dataset.key === key);
+    return {
+      size: draggedOne.offsetWidth,
+      dragged: [parseFloat(draggedOne.style.left) / els.board.clientWidth, parseFloat(draggedOne.style.top) / els.board.clientHeight],
+      inMiddle: stickers.filter((el) => {
+        const [x, y] = [parseFloat(el.style.left), parseFloat(el.style.top)];
+        return el !== draggedOne && x > title.left && x < title.right && y > title.top && y < title.bottom;
+      }).length,
+      spots: stickers.map((el) => `${el.dataset.key} ${el.style.left} ${el.style.top}`).sort(),
+    };
+  }, dragged);
+
+  const before = await board();
+  await page.locator('#play-toggle').click();
+  await expect.poll(async () => (await board()).inMiddle).toBeGreaterThan(5);
+  const playing = await board();
+  expect(playing.size).toBeGreaterThan(before.size * 1.3);
+  expect(playing.dragged[0]).toBeCloseTo(0.5, 2);
+  expect(playing.dragged[1]).toBeCloseTo(0.9, 2);
+
+  await page.locator('#play-toggle').click();
+  await expect.poll(board).toEqual(before);
+});
+
+// Picked up while it's still gliding to its new spot, a sticker stays under the finger instead of jumping.
+test('a sticker can be caught while it glides', async ({ page }) => {
+  await openApp(page, withStickers);
+  await page.waitForLoadState('load');
+  await page.locator('#play-toggle').click();
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  const jump = await page.evaluate(() => {
+    shuffleStickers();
+    const middle = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const glides = [...els.board.children].filter((el) => el.getAnimations().length);
+    const el = glides.sort((a, b) => Math.abs(parseFloat(b.style.left) - middle(b)[0]) - Math.abs(parseFloat(a.style.left) - middle(a)[0]))[0];
+    el.setPointerCapture = () => {}; // a made-up touch can't be captured
+    const [x, y] = middle(el);
+    el.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, button: 0, pointerId: 1 }));
+    const [x2, y2] = middle(el);
+    return Math.hypot(x2 - x, y2 - y);
+  });
+  expect(jump).toBeLessThan(2);
+});
+
 test('the dotted lines on the home screen have the same space above and below as each other', async ({ page }) => {
   await openApp(page);
   const spaces = () => page.evaluate(() => {
