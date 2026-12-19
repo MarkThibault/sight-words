@@ -1,10 +1,9 @@
-// The 📦 sticker box: any sticker can go on any page of the sticker book, up to PAGE_STICKERS a page, and the rest wait in it.
+// The 📦 sticker box: any sticker can go on any page of the sticker book, as many as the child likes, and it holds the ones on no page.
 'use strict';
 
 const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, SET_SIZE, openApp, savedProgress, starred } = require('./helpers');
 
 const [beach] = STICKER_SETS;
-const PAGE = 12; // PAGE_STICKERS in js/config.js
 // The beach set, then stickers from before sets, which start on the dots
 const beachAnd = (others) => ({
   words: starred(WORDS.slice(0, SET_SIZE + others), (word, i) => (i < SET_SIZE ? { sticker: beach.stickers[i], set: 'beach' } : { sticker: STICKER_EMOJI[i] })),
@@ -51,24 +50,6 @@ test('a tap in the box puts a sticker on the page or back, and the others stay p
   expect(await shown(page)).toEqual([...WORDS.slice(1, SET_SIZE), guest].sort());
 });
 
-test('a full page takes no more until one is put back', async ({ page }) => {
-  const progress = beachAnd(PAGE - SET_SIZE + 1);
-  const others = WORDS.slice(SET_SIZE, PAGE + 1);
-  progress.pages = Object.fromEntries(others.slice(0, -1).map((word) => [word, 'beach']));
-  await openApp(page, { progress });
-  await page.locator('#play-toggle').click();
-  await expect(page.locator('#sticker-board .sticker')).toHaveCount(PAGE);
-  await page.locator('#box-btn').click();
-  const last = others[others.length - 1];
-  await inBox(page, last).click();
-  await expect(page.locator('#box-note')).toHaveText('This page is full! Put one back first.');
-  await expect(page.locator('#sticker-board .sticker')).toHaveCount(PAGE);
-  await inBox(page, WORDS[0]).click();
-  await inBox(page, last).click();
-  await expect(inBox(page, last)).toHaveClass(/here/);
-  await expect(page.locator('#sticker-board .sticker')).toHaveCount(PAGE);
-});
-
 test('dragging a sticker onto 📦 puts it away, and back closes the box first', async ({ page }) => {
   await openApp(page, { progress: beachAnd(0) });
   await page.locator('#play-toggle').click();
@@ -91,32 +72,46 @@ test('dragging a sticker onto 📦 puts it away, and back closes the box first',
   await expect(page.locator('#play-toggle')).toHaveAttribute('aria-checked', 'true');
 });
 
-test('a page with too many from before the box keeps the dragged ones, and none are lost', async ({ page }) => {
-  const words = starred(WORDS.slice(0, 20), (word, i) => ({ sticker: STICKER_EMOJI[i] }));
-  const dragged = WORDS.slice(15, 18);
-  await openApp(page, { progress: { words }, stickerSpots: Object.fromEntries(dragged.map((word, i) => [word, [0.5, 0.2 * (i + 1), 1]])) });
-  const kept = [...WORDS.slice(0, PAGE - 3), ...dragged].sort();
-  expect(await shown(page)).toEqual(kept);
+test('a page takes any number of stickers, all the same size, and none right on top of another', async ({ page }) => {
+  const words = starred(WORDS.slice(0, 40), (word, i) => ({ sticker: STICKER_EMOJI[i] }));
+  await openApp(page, { progress: { words: starred(WORDS.slice(0, 1), () => ({ sticker: STICKER_EMOJI[0] })) } });
+  const size = () => page.locator('#sticker-board .sticker').first().evaluate((el) => el.offsetWidth);
+  const alone = await size();
+  const all = await page.evaluate((more) => {
+    state.progress.words = more;
+    renderStickers();
+    return [...els.board.children].map((el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
+  }, words);
+  expect(all).toHaveLength(40);
+  expect(await size()).toBe(alone);
+  const closest = Math.min(...all.flatMap((a, i) => all.slice(i + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))));
+  expect(closest).toBeGreaterThan(alone * 0.35);
+  const { width, height } = page.viewportSize();
+  expect(all.filter(({ x, y }) => x < alone / 2 || y < alone / 2 || x > width - alone / 2 || y > height - alone / 2)).toEqual([]); // none off the edge
   await page.locator('#play-toggle').click();
-  await expect(page.locator('#box-count')).toHaveText(String(20 - PAGE));
-  await page.locator('#box-btn').click();
-  await expect(page.locator('#box-list .box-sticker')).toHaveCount(20);
+  await expect(page.locator('#box-count')).toBeHidden(); // none were put in the box
 });
 
-test('a new sticker goes into the box when the open page is full, and comes out when its set is finished', async ({ page }) => {
-  const progress = beachAnd(PAGE - SET_SIZE);
-  progress.pages = Object.fromEntries(WORDS.slice(SET_SIZE, PAGE).map((word) => [word, 'beach']));
+test('a new sticker lands on a page that already has many, and the box keeps what the child put there', async ({ page }) => {
+  const progress = beachAnd(20);
+  const boxed = WORDS[SET_SIZE];
+  progress.pages = Object.fromEntries(WORDS.slice(SET_SIZE, SET_SIZE + 20).map((word) => [word, word === boxed ? 'box' : 'beach']));
+  const newest = WORDS[SET_SIZE + 19];
+  delete progress.pages[newest];
+  progress.stickersToSee = [newest];
+  await openApp(page, { progress });
+  await page.locator('#play-toggle').click();
+  await expect(page.locator('#sticker-board .sticker')).toHaveCount(SET_SIZE + 19);
+  expect((await savedProgress(page)).pages).toMatchObject({ [newest]: 'beach', [boxed]: 'box' });
+});
+
+test('a finished set comes out of the box onto its new page', async ({ page }) => {
+  const progress = beachAnd(0);
   const space = STICKER_SETS[1];
   const started = WORDS.slice(20, 24);
   Object.assign(progress.words, starred(started, (word, i) => ({ sticker: space.stickers[i], set: 'space' })));
-  progress.stickersToSee = [started[3]];
+  progress.pages = { [started[3]]: 'box' };
   await openApp(page, { progress });
-  await page.locator('#play-toggle').click();
-  await expect(page.locator('#box-count')).toHaveText('1');
-  await expect(page.locator('#sticker-board .sticker')).toHaveCount(PAGE);
-  expect((await savedProgress(page)).pages[started[3]]).toBe('box');
-  await page.locator('#play-toggle').click();
-
   await page.evaluate((word) => { setKnown(word, true); markStickerToSee(word); state.scenesToFly = []; renderHome(); }, WORDS[24]);
   await page.locator('#play-toggle').click();
   await expect(page.locator('#page-name')).toContainText(space.name);

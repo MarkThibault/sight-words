@@ -72,7 +72,7 @@ function waitingStickers() {
 
 // Sticker play just opened: the stickers already there stay put, the waiting ones pop onto the open page,
 // and anything still to fly in is already there. If a waiting sticker finished a set, the book opens at that set's page
-// and all its stickers pop out. One with no room on its page goes into the 📦 box, which wiggles.
+// and all its stickers pop out.
 function openStickersToSee() {
   clearTimeout(flyInTimer);
   state.stickersToFly = [];
@@ -88,14 +88,8 @@ function openStickersToSee() {
   renderStickers();
 }
 
-// A new sticker goes on the open page, unless it belongs on a page of its own, or into the box if that page is full.
-// Saved by the caller.
-function putNewSticker(key) {
-  const page = ownPage(key) || openPage();
-  const full = pageIsFull(page, key);
-  putOnPage(key, full ? IN_BOX : page);
-  if (full) playAnim(els.boxBtn, 'wiggle');
-}
+// A new sticker goes on the open page, unless it belongs on a page of its own. Saved by the caller.
+const putNewSticker = (key) => putOnPage(key, ownPage(key) || openPage());
 
 // Draws the stickers again, with the ones already on the board gliding from where they were to their new spots and size.
 function glideStickers() {
@@ -175,46 +169,47 @@ function flyIntoSwitch(el, landSound) {
   });
 }
 
-// Lay the screen out as a grid of sticker-sized cells, skipping cells behind sticker play's buttons. It's the same grid
-// whether sticker play is on or not, so stickers never move when it opens or closes: the title just covers the middle.
-// Cells are taken in a fixed random order, so stickers stay put as more are added (🎲 picks a new order).
-function stickerSlots(count) {
+// Every place a sticker can go on the open page: a grid of sticker-sized cells, skipping cells behind sticker play's
+// buttons. It's the same grid whether sticker play is on or not, so stickers never move when it opens or closes: the
+// title just covers the middle. When the cells run out, stickers start to overlap rather than shrink: the next places
+// are between the cells, where they cover each other least.
+function stickerGrid() {
   const W = els.board.clientWidth;
   const H = els.board.clientHeight;
   const origin = els.home.getBoundingClientRect(); // not the board, which slides as a page turns
   const blockers = blockerRects();
-  let size = Math.min(150, Math.max(70, Math.min(W, H) / 5));
+  const size = Math.min(STICKER_SIZE.max, Math.max(STICKER_SIZE.min, Math.min(W, H) * STICKER_SIZE.share));
+  const cell = size * 1.25;
+  const cols = Math.max(1, Math.floor(W / cell));
+  const rows = Math.max(1, Math.floor(H / cell));
+  const padX = (W - cols * cell) / 2;
+  const padY = (H - rows * cell) / 2;
+  const isFree = ({ x, y }) => !blockers.some((b) =>
+    x + size / 2 > b.left - origin.left && x - size / 2 < b.right - origin.left &&
+    y + size / 2 > b.top - origin.top && y - size / 2 < b.bottom - origin.top);
+  // The cells themselves first, then the corners where four of them meet, then the middles of their sides
+  const layers = [[0, 0], [0.5, 0.5], [0.5, 0], [0, 0.5]].map(([right, down]) => {
+    const places = [];
+    for (let r = 0; r + down <= rows - 1; r++) {
+      for (let c = 0; c + right <= cols - 1; c++) places.push({ x: padX + (c + 0.5 + right) * cell, y: padY + (r + 0.5 + down) * cell });
+    }
+    return places.filter(isFree);
+  }).filter((places) => places.length);
+  return { size, cell, layers: layers.length ? layers : [[{ x: W / 2, y: H / 2 }]] }; // a screen too small for any
+}
 
-  for (;;) {
-    const cell = size * 1.25;
-    const cols = Math.max(1, Math.floor(W / cell));
-    const rows = Math.max(1, Math.floor(H / cell));
-    const padX = (W - cols * cell) / 2;
-    const padY = (H - rows * cell) / 2;
-    const free = [];
-    const covered = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = padX + (c + 0.5) * cell;
-        const y = padY + (r + 0.5) * cell;
-        const hit = blockers.some((b) =>
-          x + size / 2 > b.left - origin.left && x - size / 2 < b.right - origin.left &&
-          y + size / 2 > b.top - origin.top && y - size / 2 < b.bottom - origin.top);
-        (hit ? covered : free).push({ x, y });
-      }
-    }
-    if (free.length >= count || size <= STICKER_MIN_SIZE) {
-      const rand = mulberry32(pageSeed(openPage()));
-      const order = [...shuffle(free, rand), ...shuffle(covered, rand)];
-      const slots = Array.from({ length: count }, (_, i) => {
-        const p = order[i % order.length];
-        return { x: p.x + (rand() - 0.5) * cell * 0.2, y: p.y + (rand() - 0.5) * cell * 0.2 };
-      });
-      slots.size = size;
-      return slots;
-    }
-    size *= 0.88;
-  }
+// Where `count` stickers go on the open page. Places are taken in a fixed random order, so stickers stay put as more
+// are added (🎲 picks a new order).
+function stickerSlots(count) {
+  const { size, cell, layers } = stickerGrid();
+  const rand = mulberry32(pageSeed(openPage()));
+  const order = layers.flatMap((places) => shuffle(places, rand));
+  const slots = Array.from({ length: count }, (_, i) => {
+    const p = order[i % order.length];
+    return { x: p.x + (rand() - 0.5) * cell * 0.2, y: p.y + (rand() - 0.5) * cell * 0.2 };
+  });
+  slots.size = size;
+  return slots;
 }
 
 // Which random grid a page is laid out on. Saved as { all: 7, beach: 1234 }: 🎲 picks a new one for the open page, and

@@ -423,8 +423,6 @@ h1 {
 .box-sticker.here .sticker { opacity: 0.28; }
 .box-sticker:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .box-where { position: absolute; top: 2px; right: max(0px, calc(50% - 44px)); padding: 3px; background: #fff; border: 2px solid var(--yellow); border-radius: 50%; font-size: 0.9rem; line-height: 1; }
-.box-note { position: absolute; left: 50%; top: 8px; translate: -50% 0; width: max-content; max-width: 92%; margin: 0; padding: 8px 18px; background: #fff; border: 3px solid var(--accent); border-radius: 18px; font-size: 1.1rem; font-weight: 700; text-align: center; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; pointer-events: none; }
-.box-note.show { opacity: 1; visibility: visible; }
 @media (max-width: 560px) {
   .box-btn { width: 68px; height: 68px; border-radius: 22px; font-size: 2.4rem; }
   .box-sticker { height: 66px; }

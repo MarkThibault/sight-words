@@ -55,9 +55,10 @@ const NEW_STICKER_HOLD_MS = 1000; // holding still
 const NEW_STICKER_FLY_MS = 400;   // shrinking into 🏠
 const CHEERS = ['Great job!', 'Awesome!', 'You did it!', 'Super reader!', 'Way to go!', 'Fantastic!'];
 const STICKER_GLIDE_MS = 500;   // stickers gliding to new spots, with 🎲
-const PAGE_STICKERS = 12;       // the most on one page of the sticker book; the rest wait in the 📦 box
 const PAGE_TURN_MS = 300;       // a page of the sticker book sliding in
-const STICKER_MIN_SIZE = 36;    // stickers shrink down to this to stay off the buttons, then start to overlap them
+// A sticker's size in pixels: this share of the screen's shorter side, within these limits. However many are on a page,
+// they stay this size, and overlap once the screen is full.
+const STICKER_SIZE = { share: 0.2, min: 70, max: 150 };
 const UPDATE_CHECK_MS = 60 * 1000; // how often the home screen looks for a new version (a check is one small file)
 const UPDATE_MESSAGE_MS = 900;  // how long "Updating…" shows before the page fades
 const UPDATE_FADE_MS = 400;     // the fade before reloading; matches html::after in style.css

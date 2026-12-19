@@ -359,7 +359,6 @@ function fillPanelNumbers() {
     listenChoices: LISTEN_CHOICES,
     silver: Math.round(GAME_MEDALS.find((m) => m.name === 'silver').share * 100),
     medalsPerTrophy: MEDALS_PER_TROPHY,
-    pageStickers: PAGE_STICKERS,
     setSize: SET_SIZE,
     practiceTries: PRACTICE_TRIES,
     practiceMisses: PRACTICE_MISSES,
