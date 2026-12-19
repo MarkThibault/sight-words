@@ -96,7 +96,8 @@ const STICKER_SETS = [
 const STICKER_EMOJI = [
   '🐶', '🐱', '🐭', '🐿️', '🐰', '🦌', '🦫', '🦥', '🦘', '🦛', '🐧', '🐤', '🦉', '🦚', '🐢', '🐬',
   '🦕', '🦖', '🦒', '🦓', '🦔', '🍎', '🍌', '🍉', '🍓', '🍒', '🍍', '🥕', '🌽', '🍕', '🍪', '🌈',
-  '🌞', '⛄', '🚗', '🚒', '🚌', '🚂', '🚁', '⚽', '🏀', '🎁', '🎨', '🧸', '🥁', '👑'];
+  '🌞', '⛄', '🚗', '🚒', '🚌', '🚂', '🚁', '⚽', '🏀', '🎁', '🎨', '🧸', '🥁', '👑',
+  '🦍', '🦦', '🦬', '🦡', '🦙', '🐍', '🐑', '🦩', '🧜‍♀️', '🧞', '👾'];
 const FLY_IN_DELAY_MS = 700;   // after a round, how long the home screen shows before new stickers and scenes fly into the 🐵/🙈 switch
 const FLY_IN_GAP_MS = 350;     // the time between each one taking off
 const SCENE_CELEBRATION_MS = 2000; // how long "set complete!" shows before it shrinks into the switch (a tap skips ahead)
