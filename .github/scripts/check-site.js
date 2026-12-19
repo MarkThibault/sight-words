@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The basic checks every pull request has to pass. Run it yourself with: node .github/scripts/check-site.js
-// A missing recording is the main thing to catch: the app quietly falls back to the device's voice for it.
+// A missing recording or sticker picture is the main thing to catch: the app quietly falls back to the device's voice
+// or its emoji.
 'use strict';
 
 const { spawnSync } = require('child_process');
@@ -68,6 +69,21 @@ function checkPhonics(words, wordParts) {
   }
 }
 
+// Each sticker's picture is worked out the way the app does it.
+function checkStickers() {
+  let pictures;
+  try {
+    const code = ['config.js', 'sticker-art.js'].map((name) => fs.readFileSync(fromRoot('js', name), 'utf8')).join('\n');
+    pictures = vm.runInNewContext(`${code}\n;ALL_STICKERS.map((emoji) => [emoji, stickerPicture(emoji)])`);
+  } catch (err) {
+    failures.push(`The stickers in js/config.js and js/sticker-art.js can't be read: ${err.message}`);
+    return;
+  }
+  const files = new Set(fs.readdirSync(fromRoot('stickers')).map((name) => `stickers/${name}`));
+  for (const [emoji, picture] of pictures) if (!files.has(picture)) failures.push(`Missing picture for the ${emoji} sticker: ${picture}`);
+  for (const license of ['stickers/LICENSE', 'stickers/LICENSE-2.0.txt']) if (!files.has(license)) failures.push(`Missing ${license}, which has to stay with the pictures`);
+}
+
 function checkLinks() {
   for (const page of ['index.html', 'recorder.html', 'sounds.html', 'stickers.html', 'privacy.html']) {
     const html = fs.readFileSync(fromRoot(page), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
@@ -81,6 +97,7 @@ function checkLinks() {
 
 checkScripts();
 checkLinks();
+checkStickers();
 const words = readWords();
 const wordParts = readWordParts();
 if (words) checkWordClips(words);

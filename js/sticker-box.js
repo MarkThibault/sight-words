@@ -13,7 +13,7 @@ function renderBoxButton() {
   const inside = stickersInBox();
   const rest = all.filter((s) => !inside.includes(s));
   els.boxBtn.hidden = all.length === 0;
-  els.boxMini.replaceChildren(...[...inside.reverse(), ...rest.reverse()].slice(0, 4).map((s) => make('span', '', s.emoji)));
+  els.boxMini.replaceChildren(...[...inside.reverse(), ...rest.reverse()].slice(0, 4).map((s) => makeStickerArt('', s.emoji)));
 }
 
 // ---------- In and out ----------

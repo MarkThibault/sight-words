@@ -1,7 +1,7 @@
 // The Grown-up corner: a full-screen page that opens on Progress, with tabs for its pages on every screen.
 'use strict';
 
-const { test, expect, WORDS, STICKER_SETS, NEXT_WORDS, openApp, savedProgress, starred, exactly, panelRow, openGrownupCorner, openCornerPage } = require('./helpers');
+const { test, expect, WORDS, STICKER_SETS, NEXT_WORDS, openApp, savedProgress, starred, exactly, panelRow, openGrownupCorner, openCornerPage, artOf } = require('./helpers');
 
 const isPhone = (page) => page.viewportSize().width <= 600;
 
@@ -52,7 +52,7 @@ test('the Words page lists the words in groups of ten, each with its stars so fa
 
   // Each tile: the word, then its sticker circle and its switch, named by the word
   const row = first.locator('li').first();
-  await expect(row.locator('.sticker-btn')).toHaveText(/./); // the word's sticker, since it has a star
+  await expect(row.locator('.sticker-btn .sticker-picture')).toBeVisible(); // the word's sticker, since it has a star
   await expect(row.locator(':scope > :last-child')).toHaveClass(/word-switch/);
   await expect(row.getByRole('switch', { name: WORDS[0], exact: true })).toBeVisible();
   await expect(first.locator('li').nth(4).locator('.sticker-btn')).toHaveAccessibleName(`Give ${WORDS[4]} a sticker`);
@@ -87,11 +87,13 @@ test('the sticker circle and the switch each say what they just did, for a momen
   const message = page.locator('#gc-toast');
 
   await panelRow(page, WORDS[1]).locator('.sticker-btn').click();
-  const sticker = await panelRow(page, WORDS[1]).locator('.sticker-btn').textContent();
-  await expect(message).toHaveText(`Gave “${WORDS[1]}” the ${sticker} sticker`);
+  const [sticker] = await artOf(panelRow(page, WORDS[1]).locator('.sticker-btn'));
+  await expect(message).toHaveText(`Gave “${WORDS[1]}” the  sticker`); // its picture sits in the gap
+  expect(await artOf(message)).toEqual([sticker]);
   await expect(message).toHaveClass(/show/);
   await panelRow(page, WORDS[1]).locator('.sticker-btn').click();
-  await expect(message).toHaveText(`Took the ${sticker} sticker away from “${WORDS[1]}”`);
+  await expect(message).toHaveText(`Took the  sticker away from “${WORDS[1]}”`);
+  expect(await artOf(message)).toEqual([sticker]);
 
   await panelRow(page, WORDS[2]).locator('.word-switch').click();
   await expect(message).toHaveText(`“${WORDS[2]}” is off: it's skipped in practice`);

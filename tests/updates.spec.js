@@ -77,6 +77,13 @@ test('with no connection, the installed app still opens in its font and plays it
   const word = await page.evaluate(() => readingRound.word);
   const clipSaved = await page.evaluate((w) => fetch(`${wordClip(w)}?v=${APP_VERSION}`).then((r) => r.ok), word); // as loadClip asks
   expect(clipSaved).toBe(true);
+
+  // Every sticker's picture was saved too, including ones not earned yet
+  const missing = await page.evaluate(async () => {
+    const found = await Promise.allSettled(ALL_STICKERS.map((emoji) => fetch(`${stickerPicture(emoji)}?v=${APP_VERSION}`).then((r) => r.ok)));
+    return ALL_STICKERS.filter((emoji, i) => !found[i].value);
+  });
+  expect(missing).toEqual([]);
 });
 
 test('a new version downloads in the background, the Update button installs it, and progress stays', async ({ page }) => {

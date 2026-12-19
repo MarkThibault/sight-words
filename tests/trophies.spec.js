@@ -1,7 +1,7 @@
 // Trophies: every MEDALS_PER_TROPHY medals earns one, and each lets the child pick a prize sticker for the board.
 'use strict';
 
-const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, MEDALS_PER_TROPHY, SHORT_GAME, openApp, savedProgress, starred, exactly } = require('./helpers');
+const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, MEDALS_PER_TROPHY, SHORT_GAME, openApp, savedProgress, starred, exactly, artOf } = require('./helpers');
 
 // Plays a whole game of Listen & tap, tapping the right word every time.
 async function playListen(page) {
@@ -33,17 +33,17 @@ test('a game that completes a trophy offers a prize sticker that isn\'t on the b
 
   // "Pick your prize!" shows by itself, with every sticker outside the sets that isn't on the board
   await expect(page.locator('#prize-card')).toBeVisible({ timeout: 10_000 });
-  const choices = await page.locator('#prize-list .prize-choice').allTextContents();
+  const choices = await artOf(page.locator('#prize-list'));
   expect(choices).toEqual(STICKER_EMOJI.filter((e) => e !== oldSticker && e !== firstPrize));
   const setStickers = STICKER_SETS.flatMap((set) => set.stickers);
   expect(choices.filter((e) => setStickers.includes(e))).toEqual([]);
 
   // Tapping one asks first, and "Choose again" goes back to the grid
   const [maybe, chosen] = choices;
-  await page.locator('#prize-list .prize-choice').filter({ hasText: maybe }).click();
-  await expect(page.locator('#prize-chosen')).toHaveText(maybe);
+  await page.locator('#prize-list .prize-choice').filter({ has: page.getByAltText(maybe) }).click();
+  expect(await artOf(page.locator('#prize-chosen'))).toEqual([maybe]);
   await page.locator('#prize-back').click();
-  await page.locator('#prize-list .prize-choice').filter({ hasText: chosen }).click();
+  await page.locator('#prize-list .prize-choice').filter({ has: page.getByAltText(chosen) }).click();
   await page.locator('#prize-yes').click();
   await expect(page.locator('#prize-card')).toBeHidden();
 
@@ -55,7 +55,7 @@ test('a game that completes a trophy offers a prize sticker that isn\'t on the b
   // It waits in the 🐵/🙈 switch, then pops onto the board with a 🏆 tag instead of a word
   await expect(page.locator('#play-badge')).toHaveText('1', { timeout: 10_000 });
   await page.locator('#play-toggle').click();
-  const prize = page.locator('#sticker-board .sticker').filter({ has: page.locator('.sticker-art', { hasText: chosen }) });
+  const prize = page.locator('#sticker-board .sticker').filter({ has: page.getByAltText(chosen) });
   await expect(prize.locator('.sticker-word')).toHaveText('🏆');
 });
 
@@ -86,7 +86,7 @@ test('once every sticker outside the sets is on the board, the prize grid offers
   await page.locator('#trophy-btn').click();
   await page.locator('#prize-btn').click();
   await expect(page.locator('#prize-card')).toBeVisible();
-  expect(await page.locator('#prize-list .prize-choice').allTextContents()).toEqual(STICKER_EMOJI);
+  expect(await artOf(page.locator('#prize-list'))).toEqual(STICKER_EMOJI);
 });
 
 test('"Pick your prize!" waits while sticker play is on, then opens when it\'s switched off', async ({ page }) => {

@@ -533,7 +533,11 @@ h1 {
   place-items: center;
   transform: rotate(var(--r));
 }
-/* the emoji gets a thick white edge, like a die-cut sticker */
+/* A sticker's picture, as big as an emoji would be at the font size around it. Touches go through to the sticker, or a
+   long press would offer to save the picture. */
+.sticker-picture { display: block; width: 1.2em; height: 1.2em; margin: auto; pointer-events: none; }
+.gc-toast .sticker-picture { display: inline-block; vertical-align: -0.25em; }
+/* it gets a thick white edge, like a die-cut sticker */
 .sticker-art {
   --edge: calc(var(--s) * 0.03);
   font-size: calc(var(--s) * 0.62);

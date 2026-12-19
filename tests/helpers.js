@@ -94,4 +94,7 @@ async function openCornerPage(page, pageName) {
   await base.expect(page.locator(`#page-${pageName}`)).toBeVisible();
 }
 
-module.exports = { test, expect: base.expect, WORDS, STICKER_SETS, SET_SIZE, STICKER_EMOJI, MEDALS_PER_TROPHY, FALLBACK_WORDS, NEXT_WORDS, PRACTICE, SHORT_GAME, openApp, savedProgress, savedItem, starred, exactly, panelRow, readUntilNewWord, openGrownupCorner, openCornerPage };
+// Which stickers the pictures inside `locator` show, by their emoji
+const artOf = (locator) => locator.locator('.sticker-picture').evaluateAll((all) => all.map((img) => img.alt));
+
+module.exports = { test, expect: base.expect, WORDS, STICKER_SETS, SET_SIZE, STICKER_EMOJI, MEDALS_PER_TROPHY, FALLBACK_WORDS, NEXT_WORDS, PRACTICE, SHORT_GAME, openApp, savedProgress, savedItem, starred, exactly, panelRow, readUntilNewWord, openGrownupCorner, openCornerPage, artOf };

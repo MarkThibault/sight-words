@@ -16,7 +16,7 @@ function setShapes(set, className) {
   const earned = setStickersEarned(set);
   return setStickers(set).map((emoji) => {
     const el = make('span', `${className}${earned.includes(emoji) ? ' earned' : ''}`);
-    el.append(make('span', '', emoji));
+    el.append(makeStickerArt('', emoji));
     return el;
   });
 }
@@ -173,9 +173,7 @@ function celebrateScene(set, done) {
   els.sceneCelebrationTitle.textContent = `🎉 ${set.name.replace(/^The /, '')} set complete!`;
   setSceneBackground(els.sceneCelebrationPreview, set.id);
   els.sceneCelebrationName.textContent = `New scene: ${set.name}`;
-  els.sceneCelebrationSet.replaceChildren(...setStickers(set).map((emoji) => {
-    return make('span', '', emoji);
-  }));
+  els.sceneCelebrationSet.replaceChildren(...setStickers(set).map((emoji) => makeStickerArt('', emoji)));
   const overlay = els.sceneCelebration;
   const card = els.sceneCelebrationCard;
   overlay.hidden = false;
