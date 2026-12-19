@@ -2,7 +2,7 @@
 
 // Settings and content lists. Edit these to change how the app looks and sounds.
 
-const APP_VERSION = '1.51.0'; // shown at the bottom of the home screen; bumped automatically when a PR merges into main
+const APP_VERSION = '1.54.0'; // shown at the bottom of the home screen; bumped automatically when a PR merges into main
 const STORAGE_KEY = 'sightWords.progress.v1';
 const VOICE_KEY = 'sightWords.voice.v1';
 const STICKER_SPOTS_KEY = 'sightWords.stickerSpots.v1'; // where stickers were dragged to on the home screen
@@ -65,46 +65,30 @@ const UPDATE_RELOAD_WAIT_MS = 3000; // reloads anyway if the new version hasn't 
 const STICKER_COLORS = ['#e03131', '#e8590c', '#e67700', '#2f9e44', '#0c8599', '#1971c2', '#7048e8', '#c2255c'];
 // Stickers come in sets, each with a scene for the home screen. Every "I know it!" earns the next sticker of the
 // first set with one still missing, in the order listed here (and shown in the star pill), and finishing a set unlocks its scene. Each set needs SET_SIZE stickers.
-// A scene is a picture drawn in js/scene-art.js. The ones not drawn yet are a soft background ([data-bg] in style.css)
-// plus `decor`, a few faded emoji: [emoji, size in px on a tablet, left %, top %]. Scenes and icons never repeat a set's
-// sticker, so they're never mistaken for stickers.
+// A scene is a picture drawn in js/scene-art.js, under the set's id. Scenes and icons never repeat a set's sticker, so
+// they're never mistaken for stickers.
 const SET_SIZE = 5;            // stickers in a set, which is also the stars it takes to unlock a scene
 const STICKER_SETS = [
   { id: 'beach', name: 'The Beach', icon: '🏖️', stickers: ['🦀', '🐚', '⛵', '🌴', '🍦'] },
   { id: 'space', name: 'Outer Space', icon: '🌌', stickers: ['🚀', '🌙', '🪐', '👽', '🛸'] },
   { id: 'sea', name: 'Under the Sea', icon: '🌊', stickers: ['🐙', '🐠', '🐳', '🦈', '🐡'] },
   { id: 'farm', name: 'The Farm', icon: '🌾', stickers: ['🐮', '🐷', '🐔', '🐴', '🚜'] },
-  { id: 'jungle', name: 'The Jungle', icon: '🍃', stickers: ['🦁', '🐵', '🦜', '🐯', '🐘'],
-    decor: [['🌿', 90, 4, 12], ['🍃', 50, 92, 18], ['🌺', 46, 8, 72], ['🌿', 80, 95, 84], ['🍃', 40, 50, 95]] },
-  { id: 'garden', name: 'The Garden', icon: '🌷', stickers: ['🌻', '🌸', '🐝', '🐞', '🦋'],
-    decor: [['☀️', 60, 90, 7], ['☁️', 40, 22, 10], ['🌷', 70, 6, 90], ['🌼', 50, 94, 86], ['🌱', 46, 50, 95]] },
-  { id: 'party', name: 'Party Time', icon: '🎉', stickers: ['🎂', '🧁', '🍩', '🍭', '🎈'],
-    decor: [['🎉', 70, 8, 10], ['🎊', 60, 92, 14], ['🪅', 64, 7, 88], ['✨', 40, 90, 60], ['🎀', 50, 94, 90]] },
-  { id: 'snow', name: 'Snowy Day', icon: '❄️', stickers: ['⛸️', '🛷', '🧣', '🧤', '🦭'],
-    decor: [['❄️', 50, 8, 10], ['☁️', 44, 40, 7], ['❄️', 38, 90, 24], ['🏔️', 110, 4, 84], ['🌲', 80, 94, 84]] },
-  { id: 'pond', name: 'The Pond', icon: '💧', stickers: ['🦆', '🦢', '🐊', '🐌', '🐛'],
-    decor: [['☀️', 56, 88, 6], ['☁️', 40, 24, 10], ['🌾', 80, 4, 86], ['🍃', 44, 92, 44], ['🌱', 50, 94, 90]] },
+  { id: 'jungle', name: 'The Jungle', icon: '🍃', stickers: ['🦁', '🐵', '🦜', '🐯', '🐘'] },
+  { id: 'garden', name: 'The Garden', icon: '🌷', stickers: ['🌻', '🌸', '🐝', '🐞', '🦋'] },
+  { id: 'party', name: 'Party Time', icon: '🎉', stickers: ['🎂', '🧁', '🍩', '🍭', '🎈'] },
+  { id: 'snow', name: 'Snowy Day', icon: '❄️', stickers: ['⛸️', '🛷', '🧣', '🧤', '🦭'] },
+  { id: 'pond', name: 'The Pond', icon: '💧', stickers: ['🦆', '🦢', '🐊', '🐌', '🐛'] },
   { id: 'town', name: 'Busy Town', icon: '🏙️', stickers: ['🚕', '🚓', '🚑', '🚲', '🛴'] },
-  { id: 'camp', name: 'Camping', icon: '🏕️', stickers: ['⛺', '🔦', '🦝', '🌰', '🍄'],
-    decor: [['🌲', 90, 4, 84], ['🌲', 70, 94, 82], ['🏕️', 60, 50, 94], ['☁️', 40, 26, 9], ['🪨', 40, 88, 30]] },
-  { id: 'music', name: 'Music Show', icon: '🎵', stickers: ['🎸', '🎺', '🎻', '🎹', '🎷'],
-    decor: [['🎵', 50, 8, 12], ['🎶', 56, 90, 14], ['🎤', 60, 6, 86], ['✨', 40, 88, 60], ['🎼', 54, 93, 88]] },
-  { id: 'castle', name: 'Fairy Castle', icon: '🏰', stickers: ['🐉', '🧚', '🪄', '💎', '👸'],
-    decor: [['🏰', 110, 5, 84], ['☁️', 44, 30, 8], ['✨', 40, 90, 20], ['🚩', 40, 92, 60], ['🌷', 50, 94, 90]] },
-  { id: 'breakfast', name: 'Breakfast', icon: '🍳', stickers: ['🥞', '🧇', '🥐', '🥚', '🥛'],
-    decor: [['☀️', 60, 88, 6], ['🍳', 60, 6, 12], ['🫖', 64, 5, 86], ['🌼', 46, 94, 86], ['☁️', 36, 40, 8]] },
-  { id: 'sports', name: 'Game Day', icon: '🏟️', stickers: ['🏈', '⚾', '🎾', '🏐', '🥏'],
-    decor: [['☀️', 60, 90, 6], ['☁️', 44, 26, 9], ['🚩', 46, 6, 40], ['🏁', 50, 94, 50], ['🌳', 90, 5, 86]] },
-  { id: 'sky', name: 'Up in the Sky', icon: '🌤️', stickers: ['✈️', '🪁', '🦅', '🛩️', '🪂'],
-    decor: [['🌤️', 64, 88, 6], ['☁️', 56, 20, 12], ['☁️', 44, 60, 30], ['☁️', 50, 8, 70], ['🕊️', 40, 92, 84]] },
-  { id: 'desert', name: 'The Desert', icon: '🏜️', stickers: ['🐪', '🌵', '🦎', '🐫', '🏺'],
-    decor: [['☀️', 70, 88, 6], ['🏜️', 110, 5, 86], ['🪨', 50, 94, 88], ['☁️', 36, 30, 10], ['🌾', 44, 60, 94]] },
-  { id: 'fair', name: 'Fun Fair', icon: '🎪', stickers: ['🎠', '🎡', '🎢', '🍿', '🍬'],
-    decor: [['🎪', 100, 5, 86], ['🎊', 50, 92, 12], ['✨', 40, 8, 20], ['🚩', 40, 90, 60], ['🎏', 54, 94, 88]] },
-  { id: 'picnic', name: 'Picnic', icon: '🧺', stickers: ['🥪', '🧃', '🍇', '🥨', '🐜'],
-    decor: [['☀️', 60, 90, 6], ['☁️', 44, 28, 9], ['🌳', 100, 5, 84], ['🧺', 60, 94, 88], ['🌼', 44, 50, 95]] },
-  { id: 'night', name: 'Night Sky', icon: '🌃', stickers: ['🌠', '🦇', '🔭', '🦗', '🏮'],
-    decor: [['✨', 44, 10, 10], ['✨', 36, 80, 16], ['☁️', 44, 45, 8], ['🌲', 90, 5, 86], ['🏡', 80, 93, 84]] },
+  { id: 'camp', name: 'Camping', icon: '🏕️', stickers: ['⛺', '🔦', '🦝', '🌰', '🍄'] },
+  { id: 'music', name: 'Music Show', icon: '🎵', stickers: ['🎸', '🎺', '🎻', '🎹', '🎷'] },
+  { id: 'castle', name: 'Fairy Castle', icon: '🏰', stickers: ['🐉', '🧚', '🪄', '💎', '👸'] },
+  { id: 'breakfast', name: 'Breakfast', icon: '🍳', stickers: ['🥞', '🧇', '🥐', '🥚', '🥛'] },
+  { id: 'sports', name: 'Game Day', icon: '🏟️', stickers: ['🏈', '⚾', '🎾', '🏐', '🥏'] },
+  { id: 'sky', name: 'Up in the Sky', icon: '🌤️', stickers: ['✈️', '🪁', '🦅', '🛩️', '🪂'] },
+  { id: 'desert', name: 'The Desert', icon: '🏜️', stickers: ['🐪', '🌵', '🦎', '🐫', '🏺'] },
+  { id: 'fair', name: 'Fun Fair', icon: '🎪', stickers: ['🎠', '🎡', '🎢', '🍿', '🍬'] },
+  { id: 'picnic', name: 'Picnic', icon: '🧺', stickers: ['🥪', '🧃', '🍇', '🥨', '🐜'] },
+  { id: 'night', name: 'Night Sky', icon: '🌃', stickers: ['🌠', '🦇', '🔭', '🦗', '🏮'] },
 ];
 // Stickers once every set is full (or for words beyond the sets), picked at random as before. Prize stickers come from here too.
 // Stickers earned before sets came in keep their emoji from this older, bigger list.

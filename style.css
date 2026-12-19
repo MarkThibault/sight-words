@@ -862,68 +862,17 @@ h1 {
 }
 
 /* ---------- Scenes ---------- */
-/* Soft backgrounds behind the stickers, unlocked by finishing a sticker set. The dots are the free one. Drawn scenes are in
-   js/scene-art.js; these are the ones not drawn yet. */
+/* The backgrounds behind the stickers, unlocked by finishing a sticker set, are drawn in js/scene-art.js. The dots are the
+   free one. */
 
 [data-bg="dots"] { background-color: var(--bg); background-image: radial-gradient(var(--dots) 2px, transparent 2.5px); background-size: 28px 28px; }
-[data-bg="jungle"] { background: linear-gradient(#e6f7e3, #cdebc6); }
-[data-bg="garden"] { background:
-  radial-gradient(#ffd6e7 3px, transparent 3.5px) 0 0 / 60px 60px,
-  linear-gradient(#fff0f6 0 60%, #e3f6d8 60% 100%); }
-[data-bg="party"] { background:
-  radial-gradient(#ffc9c9 3px, transparent 3.5px) 0 0 / 70px 70px,
-  radial-gradient(#a5d8ff 3px, transparent 3.5px) 35px 35px / 70px 70px,
-  radial-gradient(#ffec99 2.5px, transparent 3px) 17px 50px / 70px 70px,
-  #fdf6ff; }
-[data-bg="snow"] { background:
-  radial-gradient(#fff 2px, transparent 2.5px) 0 0 / 44px 44px,
-  radial-gradient(#fff 1.5px, transparent 2px) 22px 22px / 44px 44px,
-  linear-gradient(#e7f5ff 0 70%, #f8f9fa 70% 100%); }
-[data-bg="pond"] { background:
-  radial-gradient(ellipse 40px 6px at 50% 50%, rgba(255, 255, 255, 0.7), transparent 70%) 0 0 / 160px 70px,
-  linear-gradient(#eef9ff 0 50%, #d8f2e3 50% 58%, #cdebf3 58% 100%); }
-[data-bg="camp"] { background:
-  radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 52px 52px,
-  linear-gradient(#e5f0ff 0 58%, #dcefd2 58% 100%); }
-[data-bg="music"] { background:
-  radial-gradient(#e5dbff 3px, transparent 3.5px) 0 0 / 64px 64px,
-  linear-gradient(#f8f0fc, #f3f0ff); }
-[data-bg="castle"] { background:
-  radial-gradient(#fff 1.6px, transparent 2.2px) 0 0 / 50px 50px,
-  linear-gradient(#fce4f2 0 62%, #e3f6d8 62% 100%); }
-[data-bg="breakfast"] { background:
-  repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 30px, transparent 30px 60px),
-  repeating-linear-gradient(0deg, rgba(255, 201, 201, 0.35) 0 30px, transparent 30px 60px),
-  #fff8f0; }
-[data-bg="sports"] { background: linear-gradient(#e7f5ff 0 45%, #d3f0c2 45% 100%); }
-[data-bg="sky"] { background: linear-gradient(#d0ebff, #e7f5ff 70%, #f1f8ff); }
-[data-bg="desert"] { background: linear-gradient(#fff4e0 0 60%, #ffe8c2 60% 100%); }
-[data-bg="fair"] { background:
-  repeating-linear-gradient(90deg, #fff0f0 0 40px, #fff9db 40px 80px); }
-[data-bg="picnic"] { background:
-  repeating-linear-gradient(90deg, rgba(255, 168, 168, 0.25) 0 24px, transparent 24px 48px),
-  repeating-linear-gradient(0deg, rgba(255, 168, 168, 0.25) 0 24px, transparent 24px 48px),
-  linear-gradient(#e7f5ff 0 40%, #e3f6d8 40% 100%); }
-/* a soft dusk, not a dark sky, so the cream panel and sticker tags stay easy to read */
-[data-bg="night"] { background:
-  radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 40px 40px,
-  linear-gradient(#dbe4ff, #e5dbff 70%, #f3f0ff); }
 /* the dots on the home screen come from the page behind it */
 #home[data-bg="dots"] { background: none; }
 
-/* a scene's faded emoji: no white edge, so they're never mistaken for stickers. Sized for a tablet, smaller on phones. */
 .scene-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-/* a drawn scene fills its space, made for its size. Between sizes (a turning screen) it stretches for a moment. */
+/* a scene fills its space, made for its size. Between sizes (a turning screen) it stretches for a moment. */
 .scene-decor { background-size: 100% 100%; }
 .scene-thumb { background-size: cover; background-position: center; }
-.scene-decor > span {
-  position: absolute;
-  translate: -50% -50%;
-  font-size: calc(var(--size) * clamp(0.5px, 0.1vw, 1px));
-  line-height: 1;
-  opacity: 0.38;
-  filter: saturate(0.75);
-}
 
 /* the 🖼️ tray, just below the button, pointing up at it */
 .scene-tray {
@@ -1063,7 +1012,6 @@ h1 {
 }
 .scene-celebration h2 { margin: 0; color: var(--accent); font-size: 2.2rem; }
 .scene-preview { position: relative; height: 200px; margin: 16px 0 0; overflow: hidden; border: 4px solid #fff3bf; border-radius: 24px; }
-.scene-preview .scene-decor > span { font-size: calc(var(--size) * 0.7px); opacity: 0.55; }
 .scene-preview-name { position: absolute; left: 0; right: 0; top: 24px; margin: 0; font-size: 1.7rem; font-weight: 700; text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 8px #fff; }
 .scene-preview-set { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 10px; font-size: 2.6rem; line-height: 1; }
 .scene-preview-set > span { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3)); }
@@ -1074,7 +1022,6 @@ h1 {
   .scene-celebration-card { padding: 18px 16px 16px; }
   .scene-celebration h2 { font-size: 1.6rem; }
   .scene-preview { height: 150px; }
-  .scene-preview .scene-decor > span { font-size: calc(var(--size) * 0.5px); }
   .scene-preview-name { top: 14px; font-size: 1.3rem; }
   .scene-preview-set { font-size: 1.9rem; gap: 6px; }
 }
@@ -1083,7 +1030,6 @@ h1 {
   .scene-celebration-card { padding: 12px 16px 12px; }
   .scene-celebration h2 { font-size: 1.4rem; }
   .scene-preview { height: 110px; margin-top: 8px; }
-  .scene-preview .scene-decor > span { font-size: calc(var(--size) * 0.4px); }
   .scene-preview-name { top: 8px; font-size: 1.1rem; }
   .scene-preview-set { bottom: 8px; font-size: 1.6rem; }
   .scene-celebration-timer { margin-top: 10px; }

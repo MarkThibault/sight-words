@@ -44,9 +44,7 @@ test('a new scene is tagged until the tray is opened, and picking one changes th
   expect((await savedProgress(page)).scene).toBeUndefined();
 });
 
-test('there are enough sticker sets for every word, each with its own stickers and background', () => {
-  const fs = require('fs');
-  const path = require('path');
+test('there are enough sticker sets for every word, each with its own stickers', () => {
   const { STICKER_EMOJI } = require('./helpers');
   expect(STICKER_SETS.length * SET_SIZE).toBeGreaterThanOrEqual(WORDS.length);
 
@@ -54,24 +52,22 @@ test('there are enough sticker sets for every word, each with its own stickers a
   expect(new Set(setStickers).size).toBe(setStickers.length); // no sticker in two sets
   for (const set of STICKER_SETS) {
     expect(set.stickers, set.id).toHaveLength(SET_SIZE);
-    // never a prize sticker, and the scene's own icon and emoji are never mistaken for a sticker
+    // never a prize sticker, and the scene's own icon is never mistaken for a sticker
     for (const sticker of set.stickers) expect(STICKER_EMOJI, `${set.id}: ${sticker}`).not.toContain(sticker);
-    for (const emoji of [set.icon, ...(set.decor || []).map(([e]) => e)]) expect(setStickers, `${set.id}: ${emoji}`).not.toContain(emoji);
+    expect(setStickers, `${set.id}: ${set.icon}`).not.toContain(set.icon);
   }
-
-  // A scene not drawn yet has faded emoji and a background. The drawn ones are checked in the next test.
-  const css = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
-  for (const set of STICKER_SETS.filter((s) => s.decor)) expect(css, set.id).toContain(`[data-bg="${set.id}"]`);
 });
 
-test('every scene without faded emoji is drawn, on any shape of screen', async ({ page }) => {
+test('every scene is drawn, on any shape of screen', async ({ page }) => {
   await openApp(page);
-  const problems = await page.evaluate(() => STICKER_SETS.filter((set) => !set.decor).flatMap((set) =>
+  const problems = await page.evaluate(() => STICKER_SETS.flatMap((set) =>
     [[360, 640], [1024, 768], [844, 390]].flatMap(([W, H]) => {
       const art = sceneArt(set.id, W, H);
       if (!art) return `${set.id} isn't drawn`;
       const svg = decodeURIComponent(art.slice('url("data:image/svg+xml,'.length, -2));
       const broken = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror');
+      // Emoji would look like stickers, and draw differently on each device
+      if (/\p{Extended_Pictographic}/u.test(svg)) return `${set.id} has an emoji in it`;
       return broken || /NaN|undefined|Infinity/.test(svg) ? `${set.id} at ${W}x${H} is broken` : [];
     })));
   expect(problems).toEqual([]);
