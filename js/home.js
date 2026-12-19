@@ -102,8 +102,8 @@ function renderSummary() {
 }
 
 // Sticker play: the 🐵/🙈 switch hides the title, its buttons, the bottom row and ⚙️, and shows 🏆, 🎲 and 🖼️
-// beside it. The stickers spread out into the space that leaves, and only then can they be moved. New stickers waiting
-// inside the switch pop onto the board as it opens.
+// beside it. The stickers stay where they are, and only then can they be moved. New stickers waiting inside the switch
+// pop onto the board as it opens.
 // Stickers and scenes flying into the switch, and a new trophy's "Pick your prize!", wait until it's switched back.
 function setPlaying(on) {
   state.playing = on;
@@ -112,7 +112,6 @@ function setPlaying(on) {
   els.playKnob.textContent = on ? '🙈' : '🐵';
   if (on) openStickersToSee();
   else {
-    glideStickers(); // back around the title
     openWaitingPrizeCard();
     flyInSoon();
   }

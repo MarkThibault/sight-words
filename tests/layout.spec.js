@@ -1,43 +1,47 @@
-// The home screen at phone and tablet sizes: stickers stay out from behind the title and buttons.
+// The home screen at phone and tablet sizes: stickers stay put, out from behind sticker play's buttons.
 'use strict';
 
 const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, openApp, starred, openGrownupCorner } = require('./helpers');
 
-// With all 31 stickers, short phones run out of room and stickers overlap the buttons (a known limit), so this
-// uses a number that should always fit.
 const STICKERS = 12;
 // Stickers from before sticker sets stay together on the dots, where any number of them can be.
 const onTheDots = (count) => starred(WORDS.slice(0, count), (word, i) => ({ sticker: STICKER_EMOJI[i] }));
-const withStickers = { progress: { words: onTheDots(STICKERS) }, stickerSeed: 7 };
+// Their scenes are already unlocked (so 🖼️ and ◀ ▶ show), or "set complete!" would play over the screen and catch the tap
+const scenes = STICKER_SETS.map((set) => set.id);
+const withStickers = { progress: { words: onTheDots(STICKERS), scenes }, stickerSeed: 7 };
 
-// Which sticker covers which part of the screen (by the part's id), and how many stickers sit somewhere other than
-// where they'd be placed for the screen as it is now: more than 0 means the screen changed after they were placed.
+const settled = (page) => page.waitForFunction(() => document.getAnimations().length === 0);
+
+// Which stickers are behind one of sticker play's buttons, and how many sit somewhere other than where they'd be placed
+// for the screen as it is now: more than 0 means the screen changed after they were placed.
 const checkStickers = (page) => page.evaluate(() => {
-  const parts = [els.homeCenter, els.starCount, els.trophyMeter, els.settingsBtn, els.playToggle, els.recorderBtn,
-    els.shuffleBtn, els.scenesBtn, els.trophyBtn, els.appVersion, els.updateBtn, els.devBtn].filter((el) => !el.hidden);
   const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   const stickers = [...els.board.querySelectorAll('.sticker')];
-  const covering = stickers.flatMap((sticker) => {
-    const art = sticker.querySelector('.sticker-art').getBoundingClientRect();
-    return parts.filter((part) => hits(art, part.getBoundingClientRect())).map((part) => `${sticker.dataset.key} on #${part.id}`);
-  });
+  const behind = [els.trophyBtn, els.shuffleBtn, els.scenesBtn, els.playToggle, els.pageTurner, els.boxBtn].flatMap((button) => stickers
+    .filter((sticker) => hits(sticker.querySelector('.sticker-art').getBoundingClientRect(), button.getBoundingClientRect()))
+    .map((sticker) => `${sticker.dataset.key} behind #${button.id}`));
   const keys = pageStickers().map((s) => s.key);
   const slots = stickerSlots(keys.length);
   const outOfPlace = stickers.filter((el) => {
     const slot = slots[keys.indexOf(el.dataset.key)];
     return Math.abs(parseFloat(el.style.left) - slot.x) > 1 || Math.abs(parseFloat(el.style.top) - slot.y) > 1;
   }).length;
-  return { covering, outOfPlace };
+  return { behind, outOfPlace };
 });
 
-test(`${STICKERS} stickers stay off the title, buttons and pills`, async ({ page }) => {
+// Stickers are placed while 🏆 🎲 and 🖼️ are tucked away behind the 🐵/🙈 switch, so the spots they slide into have to
+// be kept clear.
+test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ the page name and 📦', async ({ page }) => {
   await openApp(page, withStickers);
   await expect(page.locator('#sticker-board .sticker')).toHaveCount(STICKERS);
   await page.waitForLoadState('load'); // every font has arrived
-  expect(await checkStickers(page)).toEqual({ covering: [], outOfPlace: 0 });
+  await page.locator('#play-toggle').click();
+  await expect(page.locator('#scenes-btn')).toBeVisible();
+  await settled(page); // the buttons have finished sliding out
+  expect(await checkStickers(page)).toEqual({ behind: [], outOfPlace: 0 });
 });
 
-// On a slow first visit, the stickers are placed before the Andika font arrives, and the title changes size when it
+// On a slow first visit, the stickers are placed before the Andika font arrives, and the page name changes size when it
 // does. The stickers have to move out of its way. A wide backup font makes the change big enough to matter.
 test('stickers move out of the way when the font arrives late', async ({ page }) => {
   await page.route(/style\.css/, async (route) => {
@@ -51,66 +55,42 @@ test('stickers move out of the way when the font arrives late', async ({ page })
 
   await openApp(page, withStickers);
   await expect(page.locator('#sticker-board .sticker')).toHaveCount(STICKERS);
-  const before = await page.evaluate(() => els.homeCenter.getBoundingClientRect().height);
+  const nameWidth = () => page.evaluate(() => els.pageTurner.getBoundingClientRect().width);
+  const before = await nameWidth();
+  await page.locator('#play-toggle').click();
+  await settled(page);
   fontMayArrive();
   await page.waitForLoadState('load');
-  await expect.poll(() => page.evaluate(() => els.homeCenter.getBoundingClientRect().height)).not.toBe(before);
-  await expect.poll(() => checkStickers(page)).toEqual({ covering: [], outOfPlace: 0 });
+  await expect.poll(nameWidth).not.toBe(before);
+  await expect.poll(() => checkStickers(page)).toEqual({ behind: [], outOfPlace: 0 });
 });
 
-// Outside sticker play, 🏆 🎲 and 🖼️ are tucked away behind the 🐵/🙈 switch, and slide out beside it when it opens.
-// Stickers are placed while they're tucked away, so the spot they slide into has to be kept clear too.
-test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ the page name and 📦', async ({ page }) => {
-  // Their scenes are already unlocked (so 🖼️ shows), or "set complete!" would play over the screen and catch the tap
-  const scenes = STICKER_SETS.map((set) => set.id);
-  await openApp(page, { progress: { words: onTheDots(12), scenes }, stickerSeed: 7 });
-  await page.waitForLoadState('load');
-  await page.locator('#play-toggle').click();
-  await expect(page.locator('#scenes-btn')).toBeVisible();
-  await page.waitForFunction(() => document.getAnimations().length === 0); // the buttons have finished sliding out
-
-  const behind = await page.evaluate(() => {
-    const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    return [els.trophyBtn, els.shuffleBtn, els.scenesBtn, els.playToggle, els.pageTurner, els.boxBtn].flatMap((button) => [...els.board.querySelectorAll('.sticker')]
-      .filter((sticker) => hits(sticker.querySelector('.sticker-art').getBoundingClientRect(), button.getBoundingClientRect()))
-      .map((sticker) => `${sticker.dataset.key} behind #${button.id}`));
-  });
-  expect(behind).toEqual([]);
-});
-
-// The title panel is hidden in sticker play, so the stickers spread out into the middle and get bigger, then go back
-// around the title when the switch is slid back. One the child has dragged keeps its spot either way.
-test('in sticker play, stickers use the middle of the screen and are bigger', async ({ page }) => {
-  const scenes = STICKER_SETS.map((set) => set.id);
+// The title panel covers the ones in the middle, and opening the switch only uncovers them: a sticker never moves or
+// changes size on its own, even when a new one lands on the page.
+test('stickers stay where they are, at the same size, when sticker play opens and closes', async ({ page }) => {
   const [dragged] = WORDS;
-  await openApp(page, { progress: { words: onTheDots(12), scenes }, stickerSeed: 7,
-    stickerSpots: { [dragged]: [0.5, 0.9, 1] } });
+  const newest = WORDS[STICKERS - 1];
+  await openApp(page, { progress: { ...withStickers.progress, stickersToSee: [newest] }, stickerSeed: 7, stickerSpots: { [dragged]: [0.5, 0.9, 1] } });
   await page.waitForLoadState('load');
-  const board = () => page.evaluate((key) => {
-    const title = els.homeCenter.getBoundingClientRect();
-    const stickers = [...els.board.querySelectorAll('.sticker')];
-    const draggedOne = stickers.find((el) => el.dataset.key === key);
-    return {
-      size: draggedOne.offsetWidth,
-      dragged: [parseFloat(draggedOne.style.left) / els.board.clientWidth, parseFloat(draggedOne.style.top) / els.board.clientHeight],
-      inMiddle: stickers.filter((el) => {
-        const [x, y] = [parseFloat(el.style.left), parseFloat(el.style.top)];
-        return el !== draggedOne && x > title.left && x < title.right && y > title.top && y < title.bottom;
-      }).length,
-      spots: stickers.map((el) => `${el.dataset.key} ${el.style.left} ${el.style.top}`).sort(),
-    };
-  }, dragged);
-
+  const board = () => page.evaluate((key) => [...els.board.children].filter((el) => el.dataset.key !== key)
+    .map((el) => `${el.dataset.key} ${el.style.left} ${el.style.top} ${el.offsetWidth}`).sort(), newest);
+  const moving = () => page.evaluate(() => [...els.board.children].flatMap((el) => el.getAnimations()).filter((a) => a.id === 'glide').length);
   const before = await board();
-  await page.locator('#play-toggle').click();
-  await expect.poll(async () => (await board()).inMiddle).toBeGreaterThan(2);
-  const playing = await board();
-  expect(playing.size).toBeGreaterThan(before.size * 1.3);
-  expect(playing.dragged[0]).toBeCloseTo(0.5, 2);
-  expect(playing.dragged[1]).toBeCloseTo(0.9, 2);
+  expect(before).toHaveLength(STICKERS - 1);
+  const behindTitle = await page.evaluate(() => {
+    const title = els.homeCenter.getBoundingClientRect();
+    return [...els.board.children].filter((el) => { const r = el.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      return x > title.left && x < title.right && y > title.top && y < title.bottom; }).length;
+  });
+  expect(behindTitle).toBeGreaterThan(2); // the middle is used, not left empty
 
   await page.locator('#play-toggle').click();
-  await expect.poll(board).toEqual(before);
+  expect(await moving()).toBe(0);
+  expect(await board()).toEqual(before);
+  await expect(page.locator(`#sticker-board .sticker[data-key="${newest}"]`)).toBeVisible();
+  await page.locator('#play-toggle').click();
+  expect(await moving()).toBe(0);
+  expect(await board()).toEqual(before);
 });
 
 // Picked up while it's still gliding to its new spot, a sticker stays under the finger instead of jumping.
