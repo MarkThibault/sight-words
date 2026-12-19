@@ -70,7 +70,7 @@ function waitingStickers() {
   return stickersToSee().filter((key) => keys.has(key));
 }
 
-// Sticker play just opened: the stickers glide into the space the title leaves, the waiting ones pop onto the open page,
+// Sticker play just opened: the stickers already there stay put, the waiting ones pop onto the open page,
 // and anything still to fly in is already there. If a waiting sticker finished a set, the book opens at that set's page
 // and all its stickers pop out. One with no room on its page goes into the 📦 box, which wiggles.
 function openStickersToSee() {
@@ -85,7 +85,7 @@ function openStickersToSee() {
   waiting.forEach(putNewSticker);
   saveProgress();
   state.stickersToPop = turned ? pageStickers().map((sticker) => sticker.key) : waiting;
-  glideStickers();
+  renderStickers();
 }
 
 // A new sticker goes on the open page, unless it belongs on a page of its own, or into the box if that page is full.
@@ -175,7 +175,8 @@ function flyIntoSwitch(el, landSound) {
   });
 }
 
-// Lay the screen out as a grid of sticker-sized cells, skipping cells behind the title and buttons that are showing.
+// Lay the screen out as a grid of sticker-sized cells, skipping cells behind sticker play's buttons. It's the same grid
+// whether sticker play is on or not, so stickers never move when it opens or closes: the title just covers the middle.
 // Cells are taken in a fixed random order, so stickers stay put as more are added (🎲 picks a new order).
 function stickerSlots(count) {
   const W = els.board.clientWidth;
@@ -232,13 +233,10 @@ function pageSeed(page) {
   return seeds[page] || ((seeds.all || 7) ^ (page === DOTS_PAGE ? 0 : hash(page))); // so no two pages look the same
 }
 
-// The title, buttons and counters on the home screen, which stickers stay out from behind. Sticker play hides all but
-// its own buttons, so the stickers get the rest of the screen.
+// Sticker play's own buttons, which stickers stay out from behind. The rest of the home screen is hidden there.
 function blockerRects() {
-  const always = [els.playToggle, els.trophyBtn, els.shuffleBtn, els.scenesBtn];
-  const inPlay = [els.pageTurner, els.boxBtn];
-  const outsidePlay = [els.homeCenter, els.starCount, els.trophyMeter, els.settingsBtn, els.recorderBtn, els.appVersion, els.updateBtn, els.devBtn];
-  return [...always, ...(state.playing ? inPlay : outsidePlay)].filter((el) => !el.hidden).map(restingRect);
+  return [els.playToggle, els.trophyBtn, els.shuffleBtn, els.scenesBtn, els.pageTurner, els.boxBtn]
+    .filter((el) => !el.hidden).map(restingRect);
 }
 
 // Where an element sits without its slide (its CSS translate). Outside sticker play, 🏆 🎲 and 🖼️ are slid away

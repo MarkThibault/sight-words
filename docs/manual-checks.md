@@ -36,9 +36,9 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 - [ ] T: medals, trophies and picking a prize sticker.
 - [ ] T: the sticker hub: stickers waiting in the 🐵/🙈 switch, the "New!" tag, and the set-complete card shrinking into the switch.
 
-## Sticker play uses the middle
+## Stickers stay put
 
-- [ ] T/P: open and close the 🐵/🙈 switch with many stickers. They glide into the middle and get bigger, then glide back around the title, smoothly. Dragged ones keep their spots, and 🎲 still slides them all.
+- [ ] T/P: open and close the 🐵/🙈 switch with many stickers. None of them move or change size: the title only covers and uncovers the ones in the middle. 🎲 still slides them all, smoothly.
 
 ## The sticker book
 
