@@ -777,20 +777,6 @@ h1 {
    js/scene-art.js; these are the ones not drawn yet. */
 
 [data-bg="dots"] { background-color: var(--bg); background-image: radial-gradient(var(--dots) 2px, transparent 2.5px); background-size: 28px 28px; }
-[data-bg="camp"] { background:
-  radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 52px 52px,
-  linear-gradient(#e5f0ff 0 58%, #dcefd2 58% 100%); }
-[data-bg="music"] { background:
-  radial-gradient(#e5dbff 3px, transparent 3.5px) 0 0 / 64px 64px,
-  linear-gradient(#f8f0fc, #f3f0ff); }
-[data-bg="castle"] { background:
-  radial-gradient(#fff 1.6px, transparent 2.2px) 0 0 / 50px 50px,
-  linear-gradient(#fce4f2 0 62%, #e3f6d8 62% 100%); }
-[data-bg="breakfast"] { background:
-  repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.55) 0 30px, transparent 30px 60px),
-  repeating-linear-gradient(0deg, rgba(255, 201, 201, 0.35) 0 30px, transparent 30px 60px),
-  #fff8f0; }
-[data-bg="sports"] { background: linear-gradient(#e7f5ff 0 45%, #d3f0c2 45% 100%); }
 [data-bg="sky"] { background: linear-gradient(#d0ebff, #e7f5ff 70%, #f1f8ff); }
 [data-bg="desert"] { background: linear-gradient(#fff4e0 0 60%, #ffe8c2 60% 100%); }
 [data-bg="fair"] { background:

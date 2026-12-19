@@ -241,6 +241,126 @@ const sceneArt = (() => {
       const rushes = (n) => Array.from({ length: n }, (_, i) => { const x = i * 4 - n * 2, h = 24 + ((i * 7) % 11); return L(`M${x} 0Q${x + 1} ${-h / 2} ${x + (i % 2 ? 2 : -1)} ${-h}`, '#93c98a', 1.2) + (i % 2 ? '' : R(x - 2.4, -h - 5, 2.9, 8, '#c39a76', 1.4)); }).join('') + P('M-9 0C-12 -8 -12 -14 -15 -19C-8 -14 -6 -8 -5 0ZM8 0C10 -8 12 -13 15 -17C13 -10 13 -5 12 0Z', '#a7d79c');
       return o + at(W * 0.04 + 4 * u, H * 0.81, u, rushes(5)) + at(W * 0.97 - 5 * u, H * 1.0, u * 1.2, rushes(5));
     },
+    camp(W, H, u) {
+      const g = H * 0.58;
+      let o = grad('s', [[0, '#c5cff5'], [0.6, '#e6dcf8'], [1, '#fde9df']]) + R(0, 0, W, H, 'url(#s)');
+      for (let i = 0; i < 34; i++) o += C(rnd(i, 13) * W, rnd(i, 14) * H * 0.42, (0.35 + (i % 3) * 0.25) * u, '#fff');
+      o += at(W * 0.8, H * 0.15, u, C(0, 0, 10, '#fff8db') + C(-3, -2, 2, '#f6ecc2') + C(3.4, 3, 1.5, '#f6ecc2') + C(3, -4.5, 1.1, '#f6ecc2')) + at(W * 0.3, H * 0.14, u, twinkle()) + at(W * 0.55, H * 0.26, u * 0.8, twinkle());
+      o += hill(W, H, g - 14 * u, 6 * u, '#cbd0ee', 2.6) + hill(W, H, g - 5 * u, 4 * u, '#b9d3d3', 0.4);
+      for (let x = 3 * u, i = 0; x < W + 8 * u; x += (11 + (i * 5) % 5) * u, i++) o += at(x, g + 2 * u, u * (0.85 + ((i * 3) % 4) * 0.1), pine(i % 2 ? '#a3cfb4' : '#93c4a8'));
+      o += hill(W, H, g, 2 * u, '#b5dba4', 1);
+      o += at(W * 0.06, H * 0.8, u * 1.5, pine('#86bb9b')) + at(W * 0.95, H * 0.77, u * 1.4, pine('#8dc0a1'));
+      // a lake, then the fire with logs to sit on
+      o += `<ellipse cx="${W * 0.64}" cy="${g + 9 * u}" rx="${Math.min(W * 0.26, 36 * u)}" ry="${5 * u}" fill="#b4dcec"/>` + waveLine(W * 0.6, g + 8 * u, 2, u, '#e3f5fb', 0.7 * u) + waveLine(W * 0.68, g + 11 * u, 2, u, '#e3f5fb', 0.7 * u);
+      const log = (w) => R(-w / 2, -5, w, 6, '#c79f7d', 3) + `<ellipse cx="${w / 2 - 1.8}" cy="-2" rx="1.9" ry="3" fill="#ecd2b4"/><ellipse cx="${w / 2 - 1.8}" cy="-2" rx="0.9" ry="1.6" fill="none" stroke="#c79f7d" stroke-width="0.5"/>`;
+      const fire = C(0, -7, 20, '#ffe9a8', 'opacity="0.28"') + C(0, -7, 14, '#ffe9a8', 'opacity="0.45"') + P('M-7 -1C-11 -9 -4 -12 -4 -19C1 -16 2 -12 3 -10C4 -12 4 -13 4.4 -14C9 -9 9 -4 6 -1Z', '#ffb27a') + P('M-3.6 -1C-6 -6 -1 -8 -1 -12C3 -8 5 -5 3 -1Z', '#ffe08a') + L('M-9 1L8 -3M-8 -3L9 1', '#b98d6a', 2.8) + [-11, -6, 0, 6, 11].map((x) => C(x, 2.4, 2.3, '#c5c9d4')).join('');
+      o += at(W * 0.46, H * 0.83, u * 1.15, fire) + at(W * 0.22, H * 0.88, u * 1.1, log(24)) + at(W * 0.74, H * 0.89, u * 1.1, log(22));
+      const sign = R(-1.2, -14, 2.4, 15, '#c09773', 0.6) + P('M-10 -20H7L11 -16.5L7 -13H-10Z', '#dcb58e') + L('M-6.5 -16.5H4', '#b98d6a', 1.1);
+      return o + at(W * 0.83, H * 0.75, u, sign);
+    },
+    music(W, H, u) {
+      const f = H * 0.7;
+      let o = grad('s', [[0, '#e3d8fa'], [1, '#f8e6f6']]) + grad('b', [[0, '#fffbe0'], [1, '#fffbe000']]) + grad('c', [[0, '#f59fae'], [1, '#f7b4bf']]) + R(0, 0, W, H, 'url(#s)');
+      // spotlights
+      [[0.28, 0.4], [0.72, 0.6], [0.5, 0.5]].forEach(([x, to]) => { o += P(`M${W * x - 2 * u} ${6 * u}h${4 * u}L${W * to + 22 * u} ${f + 8 * u}h${-44 * u}Z`, 'url(#b)', 'opacity="0.75"'); });
+      // notes floating up
+      const note = (c) => `<ellipse cx="-2" cy="0" rx="2.7" ry="2" fill="${c}" transform="rotate(-18 -2 0)"/>` + L('M0.3 -0.6V-11C3 -10 5 -8 4.4 -5', c, 1.2);
+      const pair = (c) => [-5, 4].map((x) => `<ellipse cx="${x}" cy="0" rx="2.6" ry="2" fill="${c}" transform="rotate(-18 ${x} 0)"/>`).join('') + L('M-2.8 -0.6V-10L6.2 -12V-0.6', c, 1.2) + L('M-2.8 -10L6.2 -12', c, 2.4);
+      [[0.3, 0.25, 1, '#a9c4f5', 0], [0.5, 0.16, 1.1, '#c3a8ee', 1], [0.68, 0.3, 1, '#f7b0c8', 0], [0.4, 0.42, 0.9, '#9bd6bb', 1], [0.62, 0.48, 0.9, '#ffcb8a', 0]].forEach(([x, y, s, c, two]) => { o += at(W * x, H * y + 10 * u, u * s * 0.9, two ? pair(c) : note(c)); });
+      // the stage
+      o += R(0, f, W, H - f, '#eac9a2') + R(0, f, W, 2.4 * u, '#f7e0c3');
+      for (let y = f + 8 * u, gap = 6 * u; y < H; y += gap, gap *= 1.2) o += R(0, y, W, 0.6 * u, '#d9b387');
+      const bulbs = Math.round(W / (13 * u));
+      for (let i = 0; i < bulbs; i++) { const x = (W * (i + 0.5)) / bulbs; o += C(x, H - 4 * u, 4.2 * u, '#fff3bf', 'opacity="0.6"') + C(x, H - 4 * u, 2 * u, '#ffe066'); }
+      // curtains at the sides and along the top
+      const cw = Math.min(W * 0.2, 30 * u);
+      const curtain = (m) => `<g transform="${m}">${P(`M0 0H${cw}C${cw * 1.02} ${f * 0.35} ${cw * 0.8} ${f * 0.5} ${cw * 0.5} ${f * 0.62}C${cw * 0.75} ${f * 0.75} ${cw * 0.75} ${f * 0.9} ${cw * 0.72} ${f + 5 * u}H0Z`, 'url(#c)')}${[0.25, 0.5, 0.75].map((k) => L(`M${cw * k} 0C${cw * k} ${f * 0.35} ${cw * k * 0.8} ${f * 0.5} ${cw * k * 0.55} ${f * 0.6}`, '#e98a9b', 0.8 * u)).join('')}${R(0, f * 0.6, cw * 0.56, 3.4 * u, '#ffe08a', 1.5 * u)}</g>`;
+      o += curtain('') + curtain(`translate(${W} 0) scale(-1 1)`);
+      const n = Math.max(4, Math.round(W / (26 * u))), sw = W / n;
+      o += P(`M0 0H${W}V${7 * u}${`q${-sw / 2} ${12 * u} ${-sw} 0`.repeat(n)}Z`, '#f59fae') + L(`M${W} ${7 * u}${`q${-sw / 2} ${12 * u} ${-sw} 0`.repeat(n)}`, '#ffe08a', 1.2 * u);
+      const speaker = R(-9, -27, 18, 28, '#8f93b8', 2) + C(0, -19.5, 4, '#c6c9e2') + C(0, -19.5, 1.7, '#8f93b8') + C(0, -8, 6.5, '#c6c9e2') + C(0, -8, 3, '#8f93b8');
+      o += at(W * 0.19, f + 9 * u, u, speaker) + at(W * 0.81, f + 9 * u, u, speaker);
+      const mic = L('M0 0V-27', '#9a9fbd', 1.3) + `<ellipse rx="7" ry="1.9" fill="#9a9fbd"/>` + R(-1.6, -34, 3.2, 8, '#7f84a8', 1) + C(0, -35.5, 3.5, '#c6c9e2') + L('M-3 -36.5H3M-2.6 -34.5H2.6', '#9a9fbd', 0.5);
+      return o + at(W * 0.5, f + 12 * u, u * 1.1, mic);
+    },
+    castle(W, H, u) {
+      const g = H * 0.66;
+      let o = grad('s', [[0, '#e3d4fa'], [0.6, '#fbe0ef'], [1, '#fff1e3']]) + R(0, 0, W, H, 'url(#s)');
+      const bow = Math.min(W * 0.62, H * 0.6);
+      ['#ffc2c8', '#ffdcae', '#fff3b5', '#c9ecc7', '#c3dffa', '#dccbf7'].forEach((c, i) => { o += C(W * 0.5, g + 4 * u, bow - i * 3.2 * u, 'none', `stroke="${c}" stroke-width="${3.3 * u}" opacity="0.8"`); });
+      o += at(W * 0.16, H * 0.2, u, cloud()) + at(W * 0.85, H * 0.15, u, cloud()) + [[0.35, 0.12, 0.9], [0.66, 0.2, 0.8], [0.08, 0.4, 0.8], [0.92, 0.36, 1]].map(([x, y, s]) => at(W * x, H * y, u * s, twinkle())).join('');
+      o += hill(W, H, g - 8 * u, 5 * u, '#d4ecc9', 3.2) + hill(W, H, g, 2.5 * u, '#bfe3ae', 0.8);
+      const wall = '#f6eefb', shade = '#e4d6f2', roofs = ['#f5a9c0', '#b7a4ea'];
+      const tower = (x, w, h, r) => R(x - w / 2, -h, w, h + 1, wall, 0.6) + R(x + w * 0.22, -h, w * 0.28, h + 1, shade) + P(`M${x - w / 2 - 1.8} ${-h}L${x} ${-h - w * 1.35}L${x + w / 2 + 1.8} ${-h}Z`, r) +
+        L(`M${x} ${-h - w * 1.35}v-5`, '#c9b3cf', 0.7) + P(`M${x + 0.3} ${-h - w * 1.35 - 5}l5 1.7l-5 1.7Z`, '#ffd27a') + P(`M${x - 1.6} ${-h + 10}v-4a1.6 1.6 0 0 1 3.2 0v4Z`, '#a9c8ee');
+      const battlement = (x, w, y) => Array.from({ length: Math.round(w / 4) }, (_, i) => R(x + i * 4, y - 2.4, 2.4, 3, wall)).join('');
+      const castle = tower(-13, 9, 37, roofs[1]) + tower(13, 9, 37, roofs[1]) + tower(0, 12, 46, roofs[0]) + R(-22, -22, 44, 23, wall) + battlement(-21.2, 44, -22) + R(-22, -19.4, 44, 1, shade) + tower(-24, 10, 27, roofs[0]) + tower(24, 10, 27, roofs[0]) +
+        P('M-6 1V-9A6 6 0 0 1 6 -9V1Z', '#cfa98b') + L('M0 -14.6V1M-6 -7H6', '#b98f73', 0.7) + [-13, 13].map((x) => P(`M${x - 1.8} -7v-5a1.8 1.8 0 0 1 3.6 0v5Z`, '#a9c8ee')).join('');
+      const cs = Math.min(1.15, W / (u * 66), g / (u * 72)); // the whole castle always fits
+      o += at(W * 0.5, g + 3 * u, u * cs, castle);
+      o += P(`M${W * 0.5 - 6 * u} ${g + 4 * u}h${12 * u}C${W * 0.5 + 10 * u} ${H * 0.82} ${W * 0.5 + 20 * u} ${H * 0.88} ${W * 0.5 + 22 * u} ${H}h${-44 * u}C${W * 0.5 - 20 * u} ${H * 0.88} ${W * 0.5 - 10 * u} ${H * 0.82} ${W * 0.5 - 6 * u} ${g + 4 * u}Z`, '#f5e6c8');
+      const bush = C(-6, -3, 5, '#a9d99a') + C(0, -5, 6.5, '#a9d99a') + C(6, -3, 5, '#93cb85') + R(-10, -3.5, 20, 4.5, '#a9d99a', 2) + [[-5, -4], [1, -7], [5, -2], [-1, -2]].map(([x, y], i) => C(x, y, 1.2, i % 2 ? '#fff' : '#ffb7d0')).join('');
+      [[0.12, 0.8, 1.1], [0.88, 0.8, 1.1], [0.2, 0.93, 1.25], [0.82, 0.94, 1.25]].forEach(([x, y, s]) => { o += at(W * x, H * y, u * s, bush); });
+      return o;
+    },
+    breakfast(W, H, u) {
+      const t = H * 0.6;
+      let o = R(0, 0, W, H, '#fdf3dc');
+      for (let x = 6 * u; x < W; x += 12 * u) for (let y = 6 * u; y < t; y += 12 * u) o += C(x + ((Math.round(y / u / 12) % 2) * 6) * u, y, 0.9 * u, '#f6e3b8');
+      // a sunny window with curtains
+      const ww = Math.min(W * 0.62, 84 * u), wh = t * 0.56, wx = (W - ww) / 2, wy = H * 0.11;
+      o += grad('s', [[0, '#bfe3ff'], [1, '#eef9ff']]) + `<clipPath id="v"><rect x="${wx}" y="${wy}" width="${ww}" height="${wh}"/></clipPath>` + R(wx - 2.5 * u, wy - 2.5 * u, ww + 5 * u, wh + 5 * u, '#fff', 2 * u) +
+        `<g clip-path="url(#v)">${R(wx, wy, ww, wh, 'url(#s)')}${at(wx + ww * 0.72, wy + wh * 0.4, u * 0.8, sun())}${at(wx + ww * 0.3, wy + wh * 0.35, u * 0.7, cloud())}${P(`M${wx} ${wy + wh}V${wy + wh * 0.8}Q${wx + ww * 0.3} ${wy + wh * 0.62} ${wx + ww * 0.55} ${wy + wh * 0.84}T${wx + ww} ${wy + wh * 0.76}V${wy + wh}Z`, '#b9e2a8')}</g>` +
+        R(wx + ww / 2 - 0.9 * u, wy, 1.8 * u, wh, '#fff') + R(wx - 5 * u, wy + wh + 1.5 * u, ww + 10 * u, 3 * u, '#fff', 1.2 * u);
+      const drape = (m) => `<g transform="${m}">${P(`M0 0H${ww * 0.3}C${ww * 0.26} ${wh * 0.4} ${ww * 0.16} ${wh * 0.6} ${3 * u} ${wh * 0.66}V${wh + 3 * u}H${-4 * u}V0Z`, '#ffc1b5')}${L(`M${ww * 0.2} ${u}C${ww * 0.17} ${wh * 0.35} ${ww * 0.1} ${wh * 0.5} ${2 * u} ${wh * 0.6}`, '#f5a99b', 0.7 * u)}</g>`;
+      o += drape(`translate(${wx} ${wy - 3 * u})`) + drape(`translate(${wx + ww} ${wy - 3 * u}) scale(-1 1)`) + R(wx - 7 * u, wy - 4.5 * u, ww + 14 * u, 2 * u, '#d9b48f', u);
+      // the table, with a checked cloth
+      o += R(0, t, W, H - t, '#fff');
+      const q = 9 * u;
+      for (let x = 0, i = 0; x < W; x += q, i++) if (i % 2) o += R(x, t, q, H - t, '#ffb9b9', 0, 'opacity="0.45"');
+      for (let y = t, i = 0; y < H; y += q, i++) if (i % 2) o += R(0, y, W, q, '#ffb9b9', 0, 'opacity="0.45"');
+      o += R(0, t - 1.2 * u, W, 2.4 * u, '#f7a8a8');
+      const teapot = L('M10 -14C18 -16 18 -5 10 -5', '#8fc3dd', 2) + P('M-9 -8C-15 -8 -13 -15 -18 -16L-16 -18.4C-11 -17 -11 -13 -8 -13Z', '#a7d5ea') + `<ellipse cy="-9" rx="11.5" ry="10" fill="#a7d5ea"/>` + R(-6, -1.4, 12, 2.4, '#8fc3dd', 1) + P('M-6 -18A6 4.4 0 0 1 6 -18Z', '#8fc3dd') + C(0, -23, 1.6, '#ffe08a') + [-5, 0, 5].map((x) => C(x, -9, 1.5, '#fff')).join('');
+      const cup = `<ellipse rx="8.5" ry="2.2" fill="#f5e0b8"/>` + L('M5 -7C10 -8 10 -2 5 -3', '#ffcf87', 1.4) + P('M-6 -9H6C6 -2 4 0 0 0C-4 0 -6 -2 -6 -9Z', '#ffdc9c') + L('M-2 -12C-4 -14 0 -16 -2 -18M2.4 -12C0.4 -14 4.4 -16 2.4 -18', '#ffffffcc', 1);
+      const toast = `<ellipse rx="14" ry="4.6" fill="#dfeefa"/><ellipse rx="10" ry="3" fill="#f3f9fe"/>` + P('M-8 -1V-9C-11 -10 -10 -15 -5 -15H5C10 -15 11 -10 8 -9V-1Z', '#e3b27c') + P('M-6.2 -2.4V-9.6C-8.4 -10.6 -7.6 -13.4 -4.6 -13.4H4.6C7.6 -13.4 8.4 -10.6 6.2 -9.6V-2.4Z', '#f9e0b6') + P('M-4 -4C-5 -9 -3 -12 0 -11C4 -12 5 -9 4 -6C3 -3 -2 -3 -4 -4Z', '#f59bb0');
+      const jam = R(-5.5, -12, 11, 13, '#f59bb0', 2) + R(-6, -15.4, 12, 4, '#fff0c2', 1) + R(-4, -9, 8, 6, '#fff', 0.8) + C(0, -6, 1.7, '#f59bb0');
+      const vase = P('M-3.6 -11H3.6C3 -7 6 -5 5 1H-5C-6 -5 -3 -7 -3.6 -11Z', '#cdb9f0') + L('M0 -11V-19M-1 -11L-5 -17M1 -11L5 -18', '#9bcf93', 0.9) + [[0, -21, '#ffe08a'], [-6, -18.6, '#fff'], [6, -19.6, '#fff']].map(([x, y, c]) => [0, 72, 144, 216, 288].map((r) => C(x + 2 * Math.sin(r * 0.01745), y + 2 * Math.cos(r * 0.01745), 1.6, c)).join('') + C(x, y, 1.2, '#ffb86b')).join('');
+      o += at(W * 0.22, H * 0.76, u * 1.15, teapot) + at(W * 0.5, H * 0.7, u, vase) + at(W * 0.8, H * 0.73, u * 1.05, jam) + at(W * 0.7, H * 0.89, u * 1.2, toast);
+      return o + at(W * 0.3, H * 0.91, u * 1.15, cup);
+    },
+    sports(W, H, u) {
+      const g = H * 0.56;
+      let o = grad('s', [[0, '#bfe3ff'], [1, '#eff9ff']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.15, H * 0.15, u, cloud()) + at(W * 0.84, H * 0.2, u * 0.85, cloud());
+      // the stands, full of little round fans
+      const s = g - 26 * u;
+      o += P(`M0 ${s}Q${W / 2} ${s - 10 * u} ${W} ${s}V${g}H0Z`, '#d5dcee');
+      const fans = ['#ffc1b5', '#ffe08a', '#b5dcf5', '#c5e8b7', '#dcc8f5', '#fff'];
+      for (let row = 0; row < 4; row++) {
+        for (let x = (row % 2 ? 2.5 : 5) * u, i = row; x < W; x += 5.4 * u, i++) {
+          const y = s + (row * 5.6 + 2) * u - 5 * u * 4 * (x / W) * (1 - x / W) * (1 - row / 4);
+          o += C(x, y, 1.9 * u, fans[(i * 7 + row * 2) % 6]);
+        }
+      }
+      o += R(0, g - 4 * u, W, 5 * u, '#9fc3ee');
+      for (let x = 4 * u, i = 0; x < W; x += 16 * u, i++) o += R(x, g - 2.7 * u, 9 * u, 2.2 * u, i % 2 ? '#fff' : '#ffe08a', u);
+      // floodlights
+      const lights = L('M0 0V-38', '#aab4c8', 1.6) + R(-8, -46, 16, 9, '#bcc5d8', 1) + [[-4.6, -43.6], [0, -43.6], [4.6, -43.6], [-4.6, -39.6], [0, -39.6], [4.6, -39.6]].map(([x, y]) => C(x, y, 1.6, '#fff6c9')).join('');
+      const tall = Math.min(1, g / (u * 49)); // sideways phones are short
+      o += at(W * 0.07, g, u * tall, lights) + at(W * 0.93, g, u * tall, lights);
+      const board = L('M-10 0V-10M10 0V-10', '#aab4c8', 1.6) + R(-18, -27, 36, 19, '#7f9cc9', 2) + R(-16.4, -25.4, 32.8, 15.8, '#93afd9', 1.4) + P('M0 -23L1.6 -19.4L5.4 -19L2.6 -16.4L3.4 -12.6L0 -14.6L-3.4 -12.6L-2.6 -16.4L-5.4 -19L-1.6 -19.4Z', '#ffe08a') + [-11, 11].map((x) => R(x - 3, -21.6, 6, 8, '#fff', 1)).join('');
+      o += at(W * 0.5, s - u, Math.min(u, (s - u) / 29), board);
+      // the field: stripes, lines and a goal
+      const fan = 10;
+      for (let i = 0; i < fan; i++) { const a = (i / fan - 0.5), b = ((i + 1) / fan - 0.5); o += P(`M${W * (0.5 + a)} ${g}H${W * (0.5 + b) + 1}L${W * (0.5 + b * 2.2) + 1} ${H}H${W * (0.5 + a * 2.2)}Z`, i % 2 ? '#b4e0a0' : '#a5d791'); }
+      o += L(`M0 ${g + 5 * u}H${W}`, '#fff', 1.1 * u) + `<ellipse cx="${W / 2}" cy="${H * 0.92}" rx="${Math.min(W * 0.36, 44 * u)}" ry="${13 * u}" fill="none" stroke="#fff" stroke-width="${1.2 * u}"/>` + L(`M0 ${H * 0.92}H${W}`, '#fff', 1.2 * u) + C(W / 2, H * 0.92, 1.8 * u, '#fff');
+      let net = '';
+      for (let x = -16; x <= 16; x += 4) net += `M${x} -17V0`;
+      for (let y = -14; y < 0; y += 3.6) net += `M-18 ${y}H18`;
+      o += at(W * 0.5, g + 9 * u, u * 1.05, R(-18, -18, 36, 18, '#ffffff55') + L(net, '#ffffffcc', 0.4) + L('M-18.5 0V-18.5H18.5V0', '#fff', 1.7));
+      const flag = L('M0 0V-17', '#fff', 1.2) + P('M0.5 -17L9 -13.6L0.5 -10.4Z', '#ffa59b');
+      return o + at(W * 0.08, H * 0.8, u, flag) + at(W * 0.92, H * 0.8, u, flag);
+    },
   };
 
   // The scene as a CSS background, or null for one not drawn yet (its set has `decor` instead).
