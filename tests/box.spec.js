@@ -105,6 +105,28 @@ test('a new sticker lands on a page that already has many, and the box keeps wha
   expect((await savedProgress(page)).pages).toMatchObject({ [newest]: 'beach', [boxed]: 'box' });
 });
 
+// The open box covers the bottom of the page, so a sticker that landed there would seem to vanish
+for (const [name, size] of [['this size', null], ['a sideways phone', { width: 740, height: 360 }]]) {
+  test(`a sticker tapped in the box lands where the child can see it, above the box, on ${name}`, async ({ page }) => {
+    if (size) await page.setViewportSize(size);
+    await openApp(page, { progress: beachAnd(12) });
+    await page.locator('#play-toggle').click();
+    await page.locator('#box-btn').click();
+    await settled(page);
+    const top = (await page.locator('#sticker-box').boundingBox()).y;
+    for (const word of WORDS.slice(SET_SIZE, SET_SIZE + 8)) {
+      await inBox(page, word).click();
+      await settled(page);
+      const at = await page.locator(`#sticker-board .sticker[data-key="${word}"]`).evaluate((el) => {
+        const r = els.home.getBoundingClientRect();
+        return { top: r.top + parseFloat(el.style.top) - el.offsetHeight / 2, bottom: r.top + parseFloat(el.style.top) + el.offsetHeight / 2 };
+      });
+      expect(at.bottom, word).toBeLessThanOrEqual(top + 1);
+      expect(at.top, word).toBeGreaterThanOrEqual(-1);
+    }
+  });
+}
+
 test('a finished set comes out of the box onto its new page', async ({ page }) => {
   const progress = beachAnd(0);
   const space = STICKER_SETS[1];

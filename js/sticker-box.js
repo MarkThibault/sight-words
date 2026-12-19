@@ -50,11 +50,17 @@ function takeOut(key) {
   playEffect('stickerUp');
 }
 
-// The place on the open page that's farthest from the stickers already there.
+// The place on the open page that's farthest from the stickers already there, above the open box, which covers the
+// bottom of the page.
 function emptySpot() {
   const taken = [...els.board.children].map((el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) }));
   const room = ({ x, y }) => Math.min(Infinity, ...taken.map((t) => Math.hypot(t.x - x, t.y - y)));
-  const best = stickerGrid().layers.flat().reduce((a, b) => (room(b) > room(a) ? b : a));
+  const { size, layers } = stickerGrid();
+  const lowest = els.stickerBox.offsetTop - size / 2; // its resting place, even while it slides up
+  const places = layers.flat();
+  const inView = places.filter(({ y }) => y <= lowest);
+  const choices = inView.length ? inView : places.map(({ x }) => ({ x, y: Math.max(size / 2, lowest) }));
+  const best = choices.reduce((a, b) => (room(b) > room(a) ? b : a));
   return stickerSpot(best.x / els.board.clientWidth, best.y / els.board.clientHeight, Date.now());
 }
 
