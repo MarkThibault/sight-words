@@ -31,7 +31,6 @@ function renderStickers() {
   const waiting = state.playing ? [] : waitingStickers();
 
   els.board.replaceChildren();
-  els.shuffleBtn.hidden = stickers.length === 0;
   if (stickers.length === 0) return;
 
   const slots = stickerSlots(stickers.length);
@@ -328,9 +327,15 @@ function makeDraggable(el, key) {
 }
 
 // Forgets where the open page's stickers were dragged and slides them onto a new random grid. The other pages stay as
-// they are.
+// they are. On an empty page there's nothing to mix up, so the sticker folder wiggles instead, as a hint to take some out,
+// or the 🐵/🙈 switch before the first sticker, as a hint to go back and read.
 function shuffleStickers() {
-  forgetStickerSpots(pageStickers().map((sticker) => sticker.key));
+  const stickers = pageStickers();
+  if (stickers.length === 0) {
+    playAnim(els.boxBtn.hidden ? els.playToggle : els.boxBtn, 'wiggle');
+    return;
+  }
+  forgetStickerSpots(stickers.map((sticker) => sticker.key));
   const seed = 1 + Math.floor(Math.random() * 1e9);
   writeStorage(STICKER_SEED_KEY, JSON.stringify({ ...loadStickerSeeds(), [openPage()]: seed }));
   glideStickers();

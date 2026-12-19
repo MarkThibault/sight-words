@@ -64,6 +64,30 @@ test('🎲 mixes up only the open page, and dragged stickers keep their spots on
   expect(JSON.parse(await savedItem(page, 'sightWords.stickerSpots.v1'))).toEqual({ [inSpace]: [0.6, 0.6, 2] });
 });
 
+test('🎲 stays on an empty page, where a tap wiggles the sticker folder instead of rolling', async ({ page }) => {
+  const progress = { words: starred(WORDS.slice(0, 5), (word, i) => ({ sticker: beach.stickers[i], set: 'beach' })), scenes: ['beach'] };
+  await openApp(page, { progress }); // every sticker is on the beach, so the dots are empty
+  await page.locator('#play-toggle').click();
+  await expect(page.locator('#page-name')).toHaveText('⭐ Dots');
+  expect(await shown(page)).toEqual([]);
+  await page.locator('#shuffle-btn').click();
+  await expect(page.locator('#box-btn')).toHaveClass(/wiggle/);
+  await expect(page.locator('#shuffle-die')).not.toHaveClass(/roll/);
+  expect(await savedItem(page, 'sightWords.stickerSeed.v1')).toBeNull(); // nothing was mixed up
+
+  await page.locator('#page-next').click(); // a page with stickers rolls as usual
+  await page.locator('#shuffle-btn').click();
+  await expect(page.locator('#shuffle-die')).toHaveClass(/roll/);
+});
+
+test('🎲 shows before the first sticker too, where a tap wiggles the switch, back toward reading', async ({ page }) => {
+  await openApp(page, { progress: { words: {} } });
+  await page.locator('#play-toggle').click();
+  await expect(page.locator('#box-btn')).toBeHidden(); // no stickers, so no folder yet
+  await page.locator('#shuffle-btn').click();
+  await expect(page.locator('#play-toggle')).toHaveClass(/wiggle/);
+});
+
 test('turning pages quickly, while one still slides in, never moves the stickers', async ({ page }) => {
   await openApp(page, { progress: twoPages, stickerSeed: 7 });
   await page.locator('#play-toggle').click();
