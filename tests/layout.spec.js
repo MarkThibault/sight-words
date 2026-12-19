@@ -60,10 +60,10 @@ test('stickers move out of the way when the font arrives late', async ({ page })
 
 // Outside sticker play, 🏆 🎲 and 🖼️ are tucked away behind the 🐵/🙈 switch, and slide out beside it when it opens.
 // Stickers are placed while they're tucked away, so the spot they slide into has to be kept clear too.
-test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ and the page name', async ({ page }) => {
+test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ the page name and 📦', async ({ page }) => {
   // Their scenes are already unlocked (so 🖼️ shows), or "set complete!" would play over the screen and catch the tap
   const scenes = STICKER_SETS.map((set) => set.id);
-  await openApp(page, { progress: { words: onTheDots(20), scenes }, stickerSeed: 7 });
+  await openApp(page, { progress: { words: onTheDots(12), scenes }, stickerSeed: 7 });
   await page.waitForLoadState('load');
   await page.locator('#play-toggle').click();
   await expect(page.locator('#scenes-btn')).toBeVisible();
@@ -71,7 +71,7 @@ test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ and the p
 
   const behind = await page.evaluate(() => {
     const hits = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-    return [els.trophyBtn, els.shuffleBtn, els.scenesBtn, els.playToggle, els.pageTurner].flatMap((button) => [...els.board.querySelectorAll('.sticker')]
+    return [els.trophyBtn, els.shuffleBtn, els.scenesBtn, els.playToggle, els.pageTurner, els.boxBtn].flatMap((button) => [...els.board.querySelectorAll('.sticker')]
       .filter((sticker) => hits(sticker.querySelector('.sticker-art').getBoundingClientRect(), button.getBoundingClientRect()))
       .map((sticker) => `${sticker.dataset.key} behind #${button.id}`));
   });
@@ -83,7 +83,7 @@ test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ and the p
 test('in sticker play, stickers use the middle of the screen and are bigger', async ({ page }) => {
   const scenes = STICKER_SETS.map((set) => set.id);
   const [dragged] = WORDS;
-  await openApp(page, { progress: { words: onTheDots(31), scenes }, stickerSeed: 7,
+  await openApp(page, { progress: { words: onTheDots(12), scenes }, stickerSeed: 7,
     stickerSpots: { [dragged]: [0.5, 0.9, 1] } });
   await page.waitForLoadState('load');
   const board = () => page.evaluate((key) => {
@@ -103,7 +103,7 @@ test('in sticker play, stickers use the middle of the screen and are bigger', as
 
   const before = await board();
   await page.locator('#play-toggle').click();
-  await expect.poll(async () => (await board()).inMiddle).toBeGreaterThan(5);
+  await expect.poll(async () => (await board()).inMiddle).toBeGreaterThan(2);
   const playing = await board();
   expect(playing.size).toBeGreaterThan(before.size * 1.3);
   expect(playing.dragged[0]).toBeCloseTo(0.5, 2);

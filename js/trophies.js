@@ -67,8 +67,8 @@ function showPrizeConfirm(emoji) {
 
 function pickPrize(emoji) {
   const key = addPrize(emoji);
-  if (state.playing) { // in sticker play it pops straight onto the open page
-    putOnPage(key, openPage());
+  if (state.playing) { // in sticker play it pops straight onto the open page, or into the 📦 box if that's full
+    putNewSticker(key);
     saveProgress();
     state.stickersToPop.push(key);
   }

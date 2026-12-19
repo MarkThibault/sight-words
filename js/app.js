@@ -51,6 +51,9 @@ async function init() {
   holdToOpenPanel();
   els.shuffleBtn.addEventListener('click', shuffleStickers);
   els.scenesBtn.addEventListener('click', openSceneTray);
+  els.boxBtn.addEventListener('click', openStickerBox);
+  els.boxClose.addEventListener('click', () => els.stickerBox.close());
+  els.stickerBox.addEventListener('click', (e) => { if (e.target === els.stickerBox) els.stickerBox.close(); }); // outside it
   els.pagePrev.addEventListener('click', () => turnPage(-1));
   els.pageNext.addEventListener('click', () => turnPage(1));
   els.playToggle.addEventListener('click', () => setPlaying(!state.playing));
@@ -112,6 +115,7 @@ async function init() {
   state.offWords = loadOffWords();
   applyOffWords();
   giveMissingStickers();
+  tidyPages();
   els.start.disabled = false;
   els.timedBtn.disabled = false;
   showScreen('home');

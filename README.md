@@ -79,9 +79,19 @@ Every unlocked scene is a page, after the dots, and each page has its own sticke
 
 The rules are in "The sticker book" in `js/progress.js`.
 
+### The sticker box
+
+A page holds up to 12 stickers (`PAGE_STICKERS` in `js/config.js`), so they stay big. **📦**, in the bottom-right corner of sticker play, holds the ones that aren't on any page, and its count says how many. Tapping it opens **My stickers** along the bottom, with the page still showing above: every sticker, a row for each set (the open page's first), then prizes and stickers from before sets.
+
+- A tap puts a sticker on the open page, in the emptiest spot. One already on the page is faded, and a tap puts it back in the box. One on another page wears that page's icon, and a tap brings it over from there.
+- Dragging a sticker onto 📦 puts it away too.
+- On a full page, the box says "This page is full! Put one back first."
+- A new sticker goes into the box, which wiggles, if the open page is full. A finished set's stickers come out of it onto their new page.
+- Progress from before the box can have more than 12 on a page. As the app opens, the extra ones go into the box: the dragged ones stay first, then the oldest.
+
 ## Sticker play
 
-The **🐵 / 🙈** switch, alone in the top-left corner, opens the child's sticker corner. Sliding it to 🙈 fades out the title with its game buttons, the bottom row (the star and trophy pills, the version number and **Update**) and **⚙️** (with 🛠️ and 🎙 on this computer). **🏆**, **🎲** and **🖼️** slide out in a row beside the switch; outside sticker play they're hidden. Stickers can only be dragged while it's on, anywhere, including where the title was. Sliding it back to 🐵 brings everything back.
+The **🐵 / 🙈** switch, alone in the top-left corner, opens the child's sticker corner. Sliding it to 🙈 fades out the title with its game buttons, the bottom row (the star and trophy pills, the version number and **Update**) and **⚙️** (with 🛠️ and 🎙 on this computer). **🏆**, **🎲** and **🖼️** slide out in a row beside the switch, and **📦** shows in the bottom-right corner; outside sticker play they're hidden. Stickers can only be dragged while it's on, anywhere, including where the title was. Sliding it back to 🐵 brings everything back.
 
 As it opens, the stickers glide out into the space the title and bottom row leave, so they're bigger and easier to grab, and as it closes they glide back around the title (`STICKER_GLIDE_MS` in `js/config.js`). Ones the child has dragged keep their spots either way.
 
@@ -217,6 +227,7 @@ Every pull request plays the app in a real browser, at a phone size and a tablet
 | `backup.spec.js` | Save a copy downloads progress, turned-off words and switches but not the voice, Load a copy asks first (Keep and back change nothing) then replaces everything and reloads, a file that isn't a copy, or a copy from a newer version, is turned away, and Reset's Save a copy first saves one and leaves the question open |
 | `privacy.spec.js` | The grown-up guide links to the privacy page, which opens in its own tab, in the app's font, with nothing from another site |
 | `pages.spec.js` | The sticker book: each scene is a page with its own stickers, ◀ ▶ go around them, 🎲 mixes up only the open page, a new sticker lands on the open page, a finished set comes together on its own page, and older progress keeps every sticker and dragged spot |
+| `box.spec.js` | The 📦 box: a tap puts a sticker on the page or back while the others stay put, a full page takes no more, dragging onto 📦 puts one away, back closes the box first, and an overfull page from older progress keeps its dragged stickers and loses none |
 | `storage.spec.js` | Installed, the app asks the browser once to keep its progress; in a browser tab, or once it's kept, it never asks |
 | `order.spec.js` | `words.json` holds the approved 100 words in learning order, every word has its sound parts, and **Let's Read**, **Listen & tap** and **Build the word** always include the next 4 words without a star, even ones just shown, skipping turned-off words, while **Check-up** waits for a star and plays only starred words, the ones not seen for the longest |
 | `busy.spec.js` | A downloaded update installs on reopening only when nothing is in the way (sticker play, a pop-up, another screen or a "set complete!" celebration), and new stickers wait to fly in while My Trophies is open |
@@ -259,6 +270,7 @@ The JavaScript lives in `js/`, as plain scripts loaded in order by `index.html` 
 | `effects.js` | Toasts, confetti, and stickers and medals flying into place |
 | `stickers.js` | Drawing stickers, laying them out on the home screen, dragging them around, and flying new ones into the 🐵 / 🙈 switch |
 | `scene-art.js` | The drawn scenes, as pictures made in code to fit the screen |
+| `sticker-box.js` | The 📦 sticker box, and how many stickers fit on a page |
 | `scenes.js` | Scenes behind the stickers, turning the sticker book's pages, the star pill, and the 🖼️ tray |
 | `home.js` | Home screen and switching screens |
 | `practice.js` | Rounds, the timer, the word card and sounding words out |

@@ -44,6 +44,8 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 
 - [ ] T/P: in sticker play, ◀ and ▶ turn the pages smoothly, and are easy for a child to tap. Each page has its own big stickers, and they're where they were left.
 - [ ] T: finish a set (🛠️ **One star from a set** on the computer), then open sticker play: it opens at the new page and the five stickers pop out.
+- [ ] T/P: in sticker play, drag a sticker onto 📦: the box grows under the finger and the sticker goes in. Open 📦 and tap it to bring it back.
+- [ ] T/P: scroll **My stickers** with a finger without tapping stickers by accident. The phone's back gesture closes the box, not the app.
 
 ## Updates
 
