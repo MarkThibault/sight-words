@@ -64,6 +64,21 @@ test('🎲 mixes up only the open page, and dragged stickers keep their spots on
   expect(JSON.parse(await savedItem(page, 'sightWords.stickerSpots.v1'))).toEqual({ [inSpace]: [0.6, 0.6, 2] });
 });
 
+test('turning pages quickly, while one still slides in, never moves the stickers', async ({ page }) => {
+  await openApp(page, { progress: twoPages, stickerSeed: 7 });
+  await page.locator('#play-toggle').click();
+  await settled(page);
+  const [slow, quick] = await page.evaluate(async () => {
+    const spots = () => [...els.board.children].map((el) => [el.dataset.key, el.style.left, el.style.top].join(' '));
+    const still = () => Promise.all(els.board.getAnimations().map((a) => a.finished));
+    const all = { slow: [], quick: [] };
+    for (let i = 0; i < 3; i++) { turnPage(1); all.slow.push(spots()); await still(); }
+    for (let i = 0; i < 3; i++) { turnPage(1); all.quick.push(spots()); }
+    return [all.slow, all.quick];
+  });
+  expect(quick).toEqual(slow);
+});
+
 test('a new sticker lands on the open page, and a finished set comes together on its own', async ({ page }) => {
   // Four of space's five, two of them put on the beach page before
   const words = starred(WORDS.slice(0, 9), (word, i) => ({ sticker: STICKER_SETS[Math.floor(i / 5)].stickers[i % 5], set: i < 5 ? 'beach' : 'space' }));
