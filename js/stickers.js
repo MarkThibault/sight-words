@@ -18,7 +18,7 @@ const pageStickers = () => boardStickers().filter((sticker) => stickerPage(stick
 function makeSticker({ key, emoji, label: text }) {
   const h = hash(key);
   const el = make('div', 'sticker');
-  el.append(make('span', 'sticker-art', emoji), make('span', 'sticker-word', text));
+  el.append(makeStickerArt('sticker-art', emoji), make('span', 'sticker-word', text));
   el.style.setProperty('--c', STICKER_COLORS[h % STICKER_COLORS.length]);
   el.style.setProperty('--r', `${(h % 31) - 15}deg`);
   return el;

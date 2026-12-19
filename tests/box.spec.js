@@ -1,7 +1,7 @@
 // The sticker box, a folder of tiny stickers: any sticker can go on any page of the sticker book, as many as the child likes, and it holds the ones on no page.
 'use strict';
 
-const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, SET_SIZE, openApp, savedProgress, starred } = require('./helpers');
+const { test, expect, WORDS, STICKER_SETS, STICKER_EMOJI, SET_SIZE, openApp, savedProgress, starred, artOf } = require('./helpers');
 
 const [beach] = STICKER_SETS;
 // The beach set, then stickers from before sets, which start on the dots
@@ -68,7 +68,7 @@ test('the folder turns into a garbage can while a sticker is dragged, dropping i
   await expect(page.locator('#box-btn')).toHaveClass(/open/);
   await page.mouse.up();
   await expect(bin).toBeHidden();
-  await expect(page.locator('#box-mini span').first()).toHaveText(beach.stickers[0]); // the one just put away
+  await expect(page.locator('#box-mini img').first()).toHaveAttribute('alt', beach.stickers[0]); // the one just put away
   expect((await savedProgress(page)).pages).toEqual({ [word]: 'box' }); // kept, not thrown away
   expect(await shown(page)).toEqual(WORDS.slice(1, SET_SIZE).sort());
 
@@ -87,7 +87,7 @@ test('the folder shows up to four tiny stickers, the ones inside first, and no n
   await page.locator('#play-toggle').click();
   const minis = page.locator('#box-mini span');
   await expect(minis).toHaveCount(4);
-  expect((await minis.allTextContents()).slice(0, 2).sort()).toEqual([progress.words[first].sticker, progress.words[second].sticker].sort());
+  expect((await artOf(page.locator('#box-mini'))).slice(0, 2).sort()).toEqual([progress.words[first].sticker, progress.words[second].sticker].sort());
   expect(await page.locator('#box-btn').innerText()).not.toMatch(/\d/);
 });
 

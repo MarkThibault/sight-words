@@ -44,7 +44,8 @@ function renderPrizeCard() {
   const left = prizesToPick();
   els.prizeTitle.textContent = left > 1 ? `🎁 Pick your prizes! (${left})` : '🎁 Pick your prize!';
   els.prizeList.replaceChildren(...stickersNotOnBoard().map((emoji) => {
-    const choice = make('button', 'prize-choice', emoji);
+    const choice = make('button', 'prize-choice');
+    choice.append(makeStickerArt('', emoji));
     choice.addEventListener('click', () => showPrizeConfirm(emoji));
     return choice;
   }));
@@ -59,7 +60,7 @@ function showPrizeConfirm(emoji) {
   els.prizeList.hidden = confirming;
   els.prizeActions.hidden = confirming;
   if (confirming) {
-    els.prizeChosen.textContent = emoji;
+    els.prizeChosen.replaceChildren(makeStickerArt('', emoji));
     playAnim(els.prizeChosen, 'pop');
     els.prizeYes.focus();
   }

@@ -1,6 +1,6 @@
 'use strict';
 
-// Offline play: saves the app, the font and the recordings on the device when it installs.
+// Offline play: saves the app, the font, the sticker pictures and the recordings on the device when it installs.
 // SW_VERSION is raised with APP_VERSION by .github/scripts/bump-version.sh. That change is what tells devices to update.
 
 const SW_VERSION = '1.60.0';
@@ -9,6 +9,7 @@ const FONT_FILES = ['fonts/andika-regular.woff2', 'fonts/andika-bold.woff2']; //
 const NETWORK_WAIT_MS = 3000; // how long a slow connection gets before the saved copy is used
 
 importScripts(`js/phonics.js?v=${SW_VERSION}`); // for which sounds each word uses
+importScripts(`js/config.js?v=${SW_VERSION}`, `js/sticker-art.js?v=${SW_VERSION}`); // for the sticker pictures
 
 const fresh = (url) => new Request(url, { cache: 'reload' });
 
@@ -30,10 +31,16 @@ async function saveRecordings(cache) {
   await Promise.allSettled(clips.map((clip) => cache.add(fresh(`${clip}?v=${SW_VERSION}`))));
 }
 
+// A picture that fails to save isn't fatal either: its emoji shows instead.
+async function saveStickers(cache) {
+  await Promise.allSettled(ALL_STICKERS.map((emoji) => cache.add(fresh(`${stickerPicture(emoji)}?v=${SW_VERSION}`))));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(APP_CACHE);
     await saveApp(cache);
+    await saveStickers(cache);
     await saveRecordings(cache);
   })());
 });

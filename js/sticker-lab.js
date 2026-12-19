@@ -17,7 +17,7 @@ function scenePicture(set) {
   picture.style.containerType = 'inline-size'; // so sizes can be a share of its width (cqw)
   const size = Math.min(150, Math.max(70, Math.min(width, height) / 5));
   set.stickers.forEach((emoji, i) => {
-    const art = make('span', 'art', emoji);
+    const art = makeStickerArt('art', emoji);
     art.hidden = !onScene;
     art.style.fontSize = `${(size * 0.62 / width) * 100}cqw`; // an emoji is this much of its sticker (.sticker-art in style.css)
     art.style.left = `${[18, 50, 82, 34, 66][i]}%`;
@@ -34,7 +34,7 @@ function drawScenes() {
     const title = make('h3', '', `${i + 1}. ${set.icon} ${set.name} `);
     title.append(make('code', '', set.id));
     const row = make('div', 'row');
-    row.append(...set.stickers.map((emoji) => make('span', '', emoji)));
+    row.append(...set.stickers.map((emoji) => makeStickerArt('', emoji)));
     card.append(title, scenePicture(set), row);
     return card;
   }));
@@ -50,5 +50,5 @@ $('on-scene').addEventListener('click', () => {
   $('on-scene').setAttribute('aria-pressed', String(onScene));
   drawScenes();
 });
-$('others').append(...STICKER_EMOJI.map((emoji) => make('span', '', emoji)));
+$('others').append(...STICKER_EMOJI.map((emoji) => makeStickerArt('', emoji)));
 drawScenes();

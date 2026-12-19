@@ -282,14 +282,16 @@ function renderWordRow(word) {
   const text = make('div', 'panel-text');
   text.append(name, make('span', 'panel-heard', s.heard ? `heard ${s.heard}×` : 'not heard yet'));
   const sticker = s.known ? stickerFor(word) : '';
-  const circle = make('button', `sticker-btn${s.known ? '' : ' empty'}`, s.known ? sticker : '+');
+  const circle = make('button', `sticker-btn${s.known ? '' : ' empty'}`);
+  circle.append(s.known ? makeStickerArt('', sticker) : '+');
   circle.setAttribute('aria-label', s.known ? `Take away the ${sticker} sticker from ${word}` : `Give ${word} a sticker`);
   circle.disabled = !isOn;
   circle.addEventListener('click', () => {
     const had = s.known; // stats() is the saved record itself, so setKnown changes it
     setKnown(word, !had, true);
     renderPanel();
-    showCornerMessage(had ? `Took the ${sticker} sticker away from “${word}”` : `Gave “${word}” the ${stickerFor(word)} sticker`);
+    if (had) showCornerMessage('Took the ', makeStickerArt('', sticker), ` sticker away from “${word}”`);
+    else showCornerMessage(`Gave “${word}” the `, makeStickerArt('', stickerFor(word)), ' sticker');
   });
   row.append(text, circle, toggle);
   return row;
@@ -297,8 +299,8 @@ function renderWordRow(word) {
 
 // A short message at the bottom of the Grown-up Corner, saying what was just done; a new one replaces it
 let cornerMessageTimer = null;
-function showCornerMessage(text) {
-  els.gcToast.textContent = text;
+function showCornerMessage(...parts) { // text, or a sticker's picture
+  els.gcToast.replaceChildren(...parts);
   els.gcToast.classList.add('show');
   clearTimeout(cornerMessageTimer);
   cornerMessageTimer = setTimeout(() => els.gcToast.classList.remove('show'), CORNER_MESSAGE_MS);

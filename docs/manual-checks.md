@@ -40,6 +40,12 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 
 - [ ] T/P: open and close the 🐵/🙈 switch with many stickers. None of them move or change size: the title only covers and uncovers the ones in the middle. 🎲 still slides them all, smoothly.
 
+## Sticker pictures
+
+- [ ] T/P: every sticker is a Noto picture, the same on the tablet and the phone. Cows, pigs, dogs and other animals your child already had now show their whole body, with the same words.
+- [ ] T: with Wi-Fi off, close the app and open it again. The stickers, **My stickers** and the prize stickers all show their pictures.
+- [ ] T: dragging stickers and turning pages is as smooth as before, and a long press on a sticker never offers to save a picture.
+
 ## The sticker book
 
 - [ ] T/P: in sticker play, ◀ and ▶ turn the pages smoothly, and are easy for a child to tap. Each page has its own big stickers, and they're where they were left.

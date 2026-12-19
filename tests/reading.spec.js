@@ -55,7 +55,7 @@ test('a sticker taken away leaves a gap that the next star fills, and the scene 
   // A grown-up takes away the second sticker of the set
   const gapWord = firstSet[1];
   await openGrownupCorner(page, 'words');
-  await page.locator('#panel-list li').filter({ hasText: beach.stickers[1] }).locator('.sticker-btn').click();
+  await page.locator('#panel-list li').filter({ has: page.getByAltText(beach.stickers[1]) }).locator('.sticker-btn').click();
   await page.locator('#panel-close').click();
   let progress = await savedProgress(page);
   expect(progress.words[gapWord].known).toBe(false);
@@ -195,7 +195,7 @@ test('"I know it!" on a new word shows its sticker and word on a "New sticker!" 
           if (el.classList?.contains('confetti')) seen.confetti += 1;
           if (el.classList?.contains('new-sticker-card')) {
             Object.assign(seen, { shownAt: performance.now(), title: el.querySelector('h2').textContent,
-              art: el.querySelector('.sticker-art').textContent, word: el.querySelector('.sticker-word').textContent });
+              art: el.querySelector('.sticker-picture').alt, word: el.querySelector('.sticker-word').textContent });
           }
         }
         for (const el of change.removedNodes) if (el.classList?.contains('new-sticker-card')) seen.goneAt = performance.now();
