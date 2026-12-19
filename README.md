@@ -81,13 +81,11 @@ The rules are in "The sticker book" in `js/progress.js`.
 
 ### The sticker box
 
-A page holds up to 12 stickers (`PAGE_STICKERS` in `js/config.js`), so they stay big. **📦**, in the bottom-right corner of sticker play, holds the ones that aren't on any page, and its count says how many. Tapping it opens **My stickers** along the bottom, with the page still showing above: every sticker, a row for each set (the open page's first), then prizes and stickers from before sets.
+**📦**, in the bottom-right corner of sticker play, holds the stickers that aren't on any page, and its count says how many. A page has no limit: stickers always stay the same size (`STICKER_SIZE` in `js/config.js`), and once the screen is full they overlap, as little as they can. Tapping it opens **My stickers** along the bottom, with the page still showing above: every sticker, a row for each set (the open page's first), then prizes and stickers from before sets.
 
 - A tap puts a sticker on the open page, in the emptiest spot. One already on the page is faded, and a tap puts it back in the box. One on another page wears that page's icon, and a tap brings it over from there.
 - Dragging a sticker onto 📦 puts it away too.
-- On a full page, the box says "This page is full! Put one back first."
-- A new sticker goes into the box, which wiggles, if the open page is full. A finished set's stickers come out of it onto their new page.
-- Progress from before the box can have more than 12 on a page. As the app opens, the extra ones go into the box: the dragged ones stay first, then the oldest.
+- A finished set's stickers come out of it onto their new page.
 
 ## Sticker play
 
@@ -227,7 +225,7 @@ Every pull request plays the app in a real browser, at a phone size and a tablet
 | `backup.spec.js` | Save a copy downloads progress, turned-off words and switches but not the voice, Load a copy asks first (Keep and back change nothing) then replaces everything and reloads, a file that isn't a copy, or a copy from a newer version, is turned away, and Reset's Save a copy first saves one and leaves the question open |
 | `privacy.spec.js` | The grown-up guide links to the privacy page, which opens in its own tab, in the app's font, with nothing from another site |
 | `pages.spec.js` | The sticker book: each scene is a page with its own stickers, ◀ ▶ go around them, 🎲 mixes up only the open page, a new sticker lands on the open page, a finished set comes together on its own page, and older progress keeps every sticker and dragged spot |
-| `box.spec.js` | The 📦 box: a tap puts a sticker on the page or back while the others stay put, a full page takes no more, dragging onto 📦 puts one away, back closes the box first, and an overfull page from older progress keeps its dragged stickers and loses none |
+| `box.spec.js` | The 📦 box: a tap puts a sticker on the page or back while the others stay put, dragging onto 📦 puts one away, back closes the box first, a page takes any number of stickers without shrinking or hiding one, and a finished set comes out of the box onto its new page |
 | `storage.spec.js` | Installed, the app asks the browser once to keep its progress; in a browser tab, or once it's kept, it never asks |
 | `order.spec.js` | `words.json` holds the approved 100 words in learning order, every word has its sound parts, and **Let's Read**, **Listen & tap** and **Build the word** always include the next 4 words without a star, even ones just shown, skipping turned-off words, while **Check-up** waits for a star and plays only starred words, the ones not seen for the longest |
 | `busy.spec.js` | A downloaded update installs on reopening only when nothing is in the way (sticker play, a pop-up, another screen or a "set complete!" celebration), and new stickers wait to fly in while My Trophies is open |

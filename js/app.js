@@ -115,7 +115,6 @@ async function init() {
   state.offWords = loadOffWords();
   applyOffWords();
   giveMissingStickers();
-  tidyPages();
   els.start.disabled = false;
   els.timedBtn.disabled = false;
   showScreen('home');
