@@ -182,7 +182,7 @@ test('Build the word shows blanks, not the letters, and a right tile fills its b
   await page.locator('#build-tiles .build-tile').filter({ hasText: exactly('s') }).first().click();
   await expect(slots.first()).toHaveClass(/filled/);
   await expect(slots.first()).not.toHaveClass(/blank/);
-  expect((await look(0)).color).not.toBe('rgba(0, 0, 0, 0)');
+  await expect.poll(async () => (await look(0)).color).not.toBe('rgba(0, 0, 0, 0)'); // it fades in from see-through
   expect((await look(1)).color).toBe('rgba(0, 0, 0, 0)');
 });
 
