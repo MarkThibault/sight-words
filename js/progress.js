@@ -20,6 +20,16 @@
 // `tries` and `skipped` are for "Needs practice" in the Grown-up corner (see below).
 // `daysPlayed` are the days with a finished round or game, this week and last, for the Grown-up corner's "This week".
 
+// Stickers the app used to give that were only a head, and the whole one each became. Older saves and copies still have them.
+const OLD_STICKERS = { '🦁': '🐆', '👽': '🛰️', '👸': '🦄', '🦊': '🦌', '🐻': '🦫', '🐼': '🦥', '🐨': '🦘', '🐸': '🦛', '🐹': '🐿️' };
+
+// 🦄 moved from the prize stickers into the Fairy Castle set, so one from outside a set is now a 🦚.
+function swapOldStickers(data) {
+  const swap = (emoji, inSet) => (emoji === '🦄' && !inSet ? '🦚' : OLD_STICKERS[emoji] || emoji);
+  for (const s of Object.values(data.words)) if (s.sticker) s.sticker = swap(s.sticker, s.set);
+  for (const prize of data.prizes || []) prize.emoji = swap(prize.emoji, false);
+}
+
 function loadProgress() {
   try {
     const data = JSON.parse(readStorage(STORAGE_KEY));
@@ -27,6 +37,7 @@ function loadProgress() {
       // Before the count on 🖼️, one new scene at a time made it glow
       if (data.sceneToTry) data.scenesToTry = [data.sceneToTry];
       delete data.sceneToTry;
+      swapOldStickers(data);
       return data;
     }
   } catch (e) { /* corrupt: start fresh */ }

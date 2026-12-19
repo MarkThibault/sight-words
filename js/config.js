@@ -71,10 +71,10 @@ const STICKER_COLORS = ['#e03131', '#e8590c', '#e67700', '#2f9e44', '#0c8599', '
 const SET_SIZE = 5;            // stickers in a set, which is also the stars it takes to unlock a scene
 const STICKER_SETS = [
   { id: 'beach', name: 'The Beach', icon: '🏖️', stickers: ['🦀', '🐚', '⛵', '🌴', '🍦'] },
-  { id: 'space', name: 'Outer Space', icon: '🌌', stickers: ['🚀', '🌙', '🪐', '👽', '🛸'] },
+  { id: 'space', name: 'Outer Space', icon: '🌌', stickers: ['🚀', '🌙', '🪐', '🛰️', '🛸'] },
   { id: 'sea', name: 'Under the Sea', icon: '🌊', stickers: ['🐙', '🐠', '🐳', '🦈', '🐡'] },
   { id: 'farm', name: 'The Farm', icon: '🌾', stickers: ['🐮', '🐷', '🐔', '🐴', '🚜'] },
-  { id: 'jungle', name: 'The Jungle', icon: '🍃', stickers: ['🦁', '🐵', '🦜', '🐯', '🐘'] },
+  { id: 'jungle', name: 'The Jungle', icon: '🍃', stickers: ['🐆', '🐵', '🦜', '🐯', '🐘'] },
   { id: 'garden', name: 'The Garden', icon: '🌷', stickers: ['🌻', '🌸', '🐝', '🐞', '🦋'] },
   { id: 'party', name: 'Party Time', icon: '🎉', stickers: ['🎂', '🧁', '🍩', '🍭', '🎈'] },
   { id: 'snow', name: 'Snowy Day', icon: '❄️', stickers: ['⛸️', '🛷', '🧣', '🧤', '🦭'] },
@@ -82,7 +82,7 @@ const STICKER_SETS = [
   { id: 'town', name: 'Busy Town', icon: '🏙️', stickers: ['🚕', '🚓', '🚑', '🚲', '🛴'] },
   { id: 'camp', name: 'Camping', icon: '🏕️', stickers: ['⛺', '🔦', '🦝', '🌰', '🍄'] },
   { id: 'music', name: 'Music Show', icon: '🎵', stickers: ['🎸', '🎺', '🎻', '🎹', '🎷'] },
-  { id: 'castle', name: 'Fairy Castle', icon: '🏰', stickers: ['🐉', '🧚', '🪄', '💎', '👸'] },
+  { id: 'castle', name: 'Fairy Castle', icon: '🏰', stickers: ['🐉', '🧚', '🪄', '💎', '🦄'] },
   { id: 'breakfast', name: 'Breakfast', icon: '🍳', stickers: ['🥞', '🧇', '🥐', '🥚', '🥛'] },
   { id: 'sports', name: 'Game Day', icon: '🏟️', stickers: ['🏈', '⚾', '🎾', '🏐', '🥏'] },
   { id: 'sky', name: 'Up in the Sky', icon: '🌤️', stickers: ['✈️', '🪁', '🦅', '🛩️', '🪂'] },
@@ -94,7 +94,7 @@ const STICKER_SETS = [
 // Stickers once every set is full (or for words beyond the sets), picked at random as before. Prize stickers come from here too.
 // Stickers earned before sets came in keep their emoji from this older, bigger list.
 const STICKER_EMOJI = [
-  '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐸', '🐧', '🐤', '🦉', '🦄', '🐢', '🐬',
+  '🐶', '🐱', '🐭', '🐿️', '🐰', '🦌', '🦫', '🦥', '🦘', '🦛', '🐧', '🐤', '🦉', '🦚', '🐢', '🐬',
   '🦕', '🦖', '🦒', '🦓', '🦔', '🍎', '🍌', '🍉', '🍓', '🍒', '🍍', '🥕', '🌽', '🍕', '🍪', '🌈',
   '🌞', '⛄', '🚗', '🚒', '🚌', '🚂', '🚁', '⚽', '🏀', '🎁', '🎨', '🧸', '🥁', '👑'];
 const FLY_IN_DELAY_MS = 700;   // after a round, how long the home screen shows before new stickers and scenes fly into the 🐵/🙈 switch

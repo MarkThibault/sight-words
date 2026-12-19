@@ -43,6 +43,7 @@ Devices: **T** = the tablet, **P** = a phone, **I** = the installed app (from th
 ## Sticker pictures
 
 - [ ] T/P: every sticker is a Noto picture, the same on the tablet and the phone. Cows, pigs, dogs and other animals your child already had now show their whole body, with the same words.
+- [ ] T/P: no sticker is only a head. The Jungle has a leopard, Outer Space a satellite and Fairy Castle a unicorn with a body, and any old lion, alien or princess became one of those, with the same word.
 - [ ] T: with Wi-Fi off, close the app and open it again. The stickers, **My stickers** and the prize stickers all show their pictures.
 - [ ] T: dragging stickers and turning pages is as smooth as before, and a long press on a sticker never offers to save a picture.
 
