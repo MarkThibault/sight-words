@@ -777,22 +777,6 @@ h1 {
    js/scene-art.js; these are the ones not drawn yet. */
 
 [data-bg="dots"] { background-color: var(--bg); background-image: radial-gradient(var(--dots) 2px, transparent 2.5px); background-size: 28px 28px; }
-[data-bg="jungle"] { background: linear-gradient(#e6f7e3, #cdebc6); }
-[data-bg="garden"] { background:
-  radial-gradient(#ffd6e7 3px, transparent 3.5px) 0 0 / 60px 60px,
-  linear-gradient(#fff0f6 0 60%, #e3f6d8 60% 100%); }
-[data-bg="party"] { background:
-  radial-gradient(#ffc9c9 3px, transparent 3.5px) 0 0 / 70px 70px,
-  radial-gradient(#a5d8ff 3px, transparent 3.5px) 35px 35px / 70px 70px,
-  radial-gradient(#ffec99 2.5px, transparent 3px) 17px 50px / 70px 70px,
-  #fdf6ff; }
-[data-bg="snow"] { background:
-  radial-gradient(#fff 2px, transparent 2.5px) 0 0 / 44px 44px,
-  radial-gradient(#fff 1.5px, transparent 2px) 22px 22px / 44px 44px,
-  linear-gradient(#e7f5ff 0 70%, #f8f9fa 70% 100%); }
-[data-bg="pond"] { background:
-  radial-gradient(ellipse 40px 6px at 50% 50%, rgba(255, 255, 255, 0.7), transparent 70%) 0 0 / 160px 70px,
-  linear-gradient(#eef9ff 0 50%, #d8f2e3 50% 58%, #cdebf3 58% 100%); }
 [data-bg="camp"] { background:
   radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 52px 52px,
   linear-gradient(#e5f0ff 0 58%, #dcefd2 58% 100%); }
