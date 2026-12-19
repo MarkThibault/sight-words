@@ -26,6 +26,10 @@ const sceneArt = (() => {
   };
   const waveLine = (x, y, n, u, color, w) => L(`M${x} ${y}${`q${2 * u} ${-1.6 * u} ${4 * u} 0`.repeat(n)}`, color, w);
 
+  const pine = (leaf, snow) => R(-1.4, -4, 2.8, 5, '#bf9c7c') + [[-3, 10, 11], [-10, 8, 10], [-17, 5.6, 9]].map(([y, w, h]) => P(`M${-w} ${y}L0 ${y - h}L${w} ${y}Z`, leaf) +
+    (snow ? P(`M${-w * 0.42} ${y - h * 0.58}L0 ${y - h}L${w * 0.42} ${y - h * 0.58}Q0 ${y - h * 0.4} ${-w * 0.42} ${y - h * 0.58}Z`, snow) : '')).join('');
+  const twinkle = () => P('M0 -5L1.2 -1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2 -1.2Z', '#fff');
+
   const ART = {
     beach(W, H, u) {
       const sea = H * 0.44, shore = H * 0.6;
@@ -124,6 +128,118 @@ const sceneArt = (() => {
       for (let x = 0; x < W; x += 16 * u) if (x < W * 0.2 - 10 * u || x > W * 0.2 + 20 * u) o += R(x, mid, 9 * u, 1.8 * u, '#fff', 0.9 * u);
       for (let y = g + 7 * u; y < H; y += 5.6 * u) o += R(W * 0.2, y, 17 * u, 3 * u, '#fff', 0.6 * u);
       return o + at(W * 0.13, g + 5 * u, u, R(-0.9, -26, 1.8, 26, '#8d99a8', 0.8) + R(-3.5, -38, 7, 16, '#98a4b3', 2) + C(0, -34.5, 1.9, '#ff9c94') + C(0, -30, 1.9, '#ffe08a') + C(0, -25.5, 1.9, '#8fd9a0'));
+    },
+    jungle(W, H, u) {
+      const g = H * 0.7;
+      let o = grad('s', [[0, '#d9f3dc'], [1, '#f2fbe6']]) + grad('w', [[0, '#c9ecf5'], [1, '#a9dcec']]) + R(0, 0, W, H, 'url(#s)');
+      o += hill(W, H, H * 0.36, 5 * u, '#c9ebc6', 1.4) + hill(W, H, H * 0.45, 5 * u, '#b7e2b2', 4);
+      // a waterfall down a cliff, into a pool
+      const fx = W * 0.56;
+      o += P(`M${fx - 17 * u} ${g}V${H * 0.36}q${2 * u} ${-7 * u} ${10 * u} ${-7 * u}h${14 * u}q${8 * u} 0 ${10 * u} ${7 * u}V${g}Z`, '#cfc7b4');
+      o += R(fx - 7 * u, H * 0.36 - 5 * u, 14 * u, g - H * 0.36 + 6 * u, 'url(#w)', 2 * u);
+      for (let i = 0; i < 4; i++) o += L(`M${fx + (-4.5 + i * 3) * u} ${H * 0.36 + (i % 2) * 8 * u}V${g - (4 + (i % 3) * 5) * u}`, '#eefaff', 0.9 * u);
+      const bigTree = (leaf, dark) => P('M-3 1C-1 -10 -2 -20 -3 -32H3C2 -20 1 -10 4 1Z', '#c2a07c') + C(-9, -33, 9, dark) + C(9, -33, 9, dark) + C(0, -39, 11, leaf) + C(-7, -31, 6, leaf) + C(8, -30, 5, leaf);
+      o += at(W * 0.13, g + 2 * u, u * 1.15, bigTree('#a0d69a', '#8bc887')) + at(W * 0.9, g + 3 * u, u * 1.3, bigTree('#a9dc9c', '#93cf8d'));
+      o += hill(W, H, g, 2.5 * u, '#a5d99b', 0.5);
+      o += `<ellipse cx="${fx}" cy="${g + 8 * u}" rx="${24 * u}" ry="${6 * u}" fill="#a9dcec"/>` + waveLine(fx - 13 * u, g + 7 * u, 3, u, '#eefaff', 0.8 * u) + waveLine(fx - 2 * u, g + 10 * u, 3, u, '#eefaff', 0.8 * u);
+      // vines hanging from the top
+      [0.3, 0.42, 0.72].forEach((x, i) => {
+        const long = H * (0.14 + (i % 2) * 0.08);
+        o += L(`M${W * x} 0q${3 * u} ${long / 2} 0 ${long}`, '#8cc98a', 1.1 * u);
+        for (let k = 1; k < 5; k++) o += at(W * x + (k % 2 ? 2 : 0.5) * u, (long * k) / 4.4, u, `<ellipse cx="${k % 2 ? 2 : -2}" cy="0" rx="2.6" ry="1.3" fill="#a0d69a" transform="rotate(${k % 2 ? 25 : -25})"/>`);
+      });
+      // big leaves and flowers in front
+      const fern = (c) => [-58, -30, 0, 30, 58].map((r) => `<g transform="rotate(${r})">${P('M0 0C-5 -7 -4 -15 0 -21C4 -15 5 -7 0 0Z', c)}${L('M0 -1V-17', '#ffffff66', 0.6)}</g>`).join('');
+      const flower = (c) => [0, 72, 144, 216, 288].map((r) => `<ellipse cx="0" cy="-3.4" rx="2.3" ry="3.4" fill="${c}" transform="rotate(${r})"/>`).join('') + C(0, 0, 1.8, '#ffe066');
+      o += at(W * 0.07, H * 0.97, u * 1.2, fern('#8fcf8c')) + at(W * 0.95, H * 0.98, u * 1.3, fern('#84c684')) + at(W * 0.48, H * 1.01, u, fern('#95d392'));
+      return o + at(W * 0.24, H * 0.9, u, flower('#bcc8f7')) + at(W * 0.76, H * 0.88, u, flower('#ffc6a1')) + at(W * 0.34, H * 0.96, u * 0.8, flower('#d9c2f5'));
+    },
+    garden(W, H, u) {
+      const g = H * 0.55;
+      let o = grad('s', [[0, '#c9e8ff'], [1, '#fdf6ee']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.84, H * 0.16, u, sun()) + at(W * 0.2, H * 0.18, u, cloud()) + at(W * 0.52, H * 0.28, u * 0.75, cloud());
+      o += hill(W, H, g - 5 * u, 3 * u, '#c5e8b7', 1) + at(W * 0.1, g, u * 0.95, tree()) + at(W * 0.93, g + u, u * 0.85, tree('#b5dfa5', '#a0d192'));
+      // a little glass greenhouse
+      const glass = R(-15, -17, 30, 18, '#e2f4fb', 0.5) + P('M-17 -17L0 -28L17 -17Z', '#d2edf8') + L('M-15 1V-17M-5 1V-17M5 1V-17M15 1V-17M-15 -8H15M-17 -17L0 -28L17 -17ZM0 -28V-17', '#fff', 1.4) + R(-4.3, -11, 8.6, 12, '#b9dfee') + C(2.6, -5, 0.7, '#fff');
+      o += at(W * 0.6, g + 4 * u, u * 1.1, glass) + hill(W, H, g + 3 * u, 1.4 * u, '#b0dd9d', 0.2);
+      // a winding path, with flower beds in rows
+      o += P(`M${W * 0.6 - 4 * u} ${g + 4 * u}h${8 * u}C${W * 0.6 + 6 * u} ${H * 0.72} ${W * 0.36} ${H * 0.78} ${W * 0.52} ${H}H${W * 0.52 - 24 * u}C${W * 0.22} ${H * 0.78} ${W * 0.6 - 10 * u} ${H * 0.7} ${W * 0.6 - 4 * u} ${g + 4 * u}Z`, '#f3e2bd');
+      const tulip = (c) => L('M0 0V-9', '#8cc98a', 1) + P('M0 -1C-4 -2 -4 -6 -4 -7C-1 -6 0 -4 0 -1ZM0 -1C4 -2 4 -5 4 -6C1 -5 0 -3 0 -1Z', '#9bd496') + P('M-3 -14.5L-1.5 -12.5L0 -15L1.5 -12.5L3 -14.5C3.6 -10 2 -8.4 0 -8.4C-2 -8.4 -3.6 -10 -3 -14.5Z', c);
+      const colors = ['#ff9fb0', '#ffc78f', '#d5b8f2', '#ffe08a', '#ffb7d5'];
+      [[0.72, 0.8], [0.84, 1]].forEach(([y, s], row) => {
+        for (let x = 4 * u, i = row; x < W; x += 8.5 * u * s, i++) {
+          const bend = W * (row ? 0.43 : 0.5), gap = (row ? 21 : 15) * u;
+          if (Math.abs(x - bend + gap * 0.25) > gap) o += at(x, H * y + (i % 2) * 1.6 * u, u * s, tulip(colors[i % 5]));
+        }
+      });
+      // a watering can
+      const can = L('M8 -10C15 -12 15 -2 8 -3', '#7fb7d6', 1.6) + P('M-8 -12H8V1H-8Z', '#93c9e6') + P('M-8 -3L-17 -11L-15.5 -12.6L-8 -8Z', '#93c9e6') + P('M-19 -10.5L-14.5 -15L-13.5 -13.5L-17.8 -9.2Z', '#7fb7d6') + L('M-5 -12C-5 -17 5 -17 5 -12', '#7fb7d6', 1.6) + R(-8, -7, 16, 1.8, '#b5dcf0');
+      return o + at(W * 0.8, H * 0.96, u, can);
+    },
+    party(W, H, u) {
+      const f = H * 0.74;
+      let o = R(0, 0, W, H, '#fdf1fa');
+      for (let x = 0, i = 0; x < W; x += 9 * u, i++) if (i % 2) o += R(x, 0, 9 * u, f, '#f9e6f5');
+      // two strings of flags
+      const flags = (y, sag, start) => {
+        const c = ['#ffadad', '#ffe08a', '#a8dcb5', '#a5cdf5', '#d3b8f0'], n = Math.max(6, Math.round(W / (13 * u)));
+        const yAt = (t) => y + sag * 4 * t * (1 - t);
+        let s = '';
+        for (let i = 0; i < n; i++) {
+          const a = (i + 0.12) / n, b = (i + 0.88) / n, m = (a + b) / 2;
+          s += P(`M${W * a} ${yAt(a)}L${W * b} ${yAt(b)}L${W * m} ${yAt(m) + 10 * u}Z`, c[(i + start) % 5]);
+        }
+        return L(`M0 ${y}Q${W / 2} ${y + sag * 2} ${W} ${y}`, '#c9b3cf', 0.8 * u) + s;
+      };
+      o += flags(H * 0.13, 9 * u, 0) + flags(H * 0.27, 7 * u, 2);
+      // curly streamers from the top
+      [[0.1, '#ffc0cb'], [0.9, '#a5cdf5'], [0.5, '#ffe08a']].forEach(([x, c], i) => { o += L(`M${W * x} 0${`q${4 * u} ${2.5 * u} 0 ${5 * u}t0 ${5 * u}`.repeat(3 - (i === 2))}`, c, 1.6 * u); });
+      for (let i = 0; i < 34; i++) o += `<rect x="${-1.1 * u}" y="${-0.6 * u}" width="${2.2 * u}" height="${1.2 * u}" rx="${0.3 * u}" fill="${['#ffadad', '#ffe08a', '#a8dcb5', '#a5cdf5', '#d3b8f0'][i % 5]}" transform="translate(${rnd(i, 7) * W} ${H * 0.2 + rnd(i, 8) * H * 0.5}) rotate(${rnd(i, 9) * 180})"/>`;
+      // the floor, a rug and a pile of presents
+      o += R(0, f, W, H - f, '#f3dcc0') + R(0, f - 2 * u, W, 2.6 * u, '#fff');
+      for (let y = f + 7 * u; y < H; y += 8 * u) o += R(0, y, W, 0.6 * u, '#e8cba8');
+      o += `<ellipse cx="${W / 2}" cy="${(f + H) / 2 + 2 * u}" rx="${Math.min(W * 0.45, 62 * u)}" ry="${9 * u}" fill="#cfe3fa"/><ellipse cx="${W / 2}" cy="${(f + H) / 2 + 2 * u}" rx="${Math.min(W * 0.38, 53 * u)}" ry="${6.6 * u}" fill="#e2eefc"/>`;
+      const gift = (w, h, c, r) => R(-w / 2, -h, w, h, c, 1) + R(-w / 2 - 1, -h, w + 2, h * 0.24, c, 0.8) + R(-w / 2 - 1, -h + h * 0.24, w + 2, 0.8, '#00000012') + R(-1.6, -h, 3.2, h, r) +
+        P(`M0 ${-h}C-8 ${-h - 8} -10 ${-h - 1} 0 ${-h}ZM0 ${-h}C8 ${-h - 8} 10 ${-h - 1} 0 ${-h}Z`, r) + C(0, -h - 0.4, 1.4, r);
+      o += at(W * 0.16, f + 8 * u, u * 1.1, gift(20, 17, '#a5cdf5', '#fff')) + at(W * 0.29, f + 12 * u, u, gift(15, 12, '#ffb3b3', '#fff0c2')) + at(W * 0.83, f + 8 * u, u * 1.15, gift(17, 22, '#cdb5ef', '#ffe08a')) + at(W * 0.7, f + 13 * u, u, gift(16, 11, '#a8dcb5', '#fff'));
+      const hat = P('M-7 0L0 -18L7 0Z', '#ffd27a') + P('M-5 -5L3.8 -8L2.6 -11L-3.6 -9ZM-6.6 -1L5.6 -4.4L6.6 -1.6L4 0H-7Z', '#ff9fb0') + C(0, -18.5, 2.4, '#a5cdf5');
+      return o + at(W * 0.5, (f + H) / 2 + 3 * u, u, hat);
+    },
+    snow(W, H, u) {
+      const g = H * 0.62;
+      let o = grad('s', [[0, '#cfe3fb'], [1, '#eff6ff']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.25, H * 0.15, u, cloud()) + at(W * 0.7, H * 0.22, u * 0.85, cloud());
+      const peak = (x, w, h, c) => { const y = g + 6 * u; return P(`M${x - w} ${y}L${x} ${y - h}L${x + w} ${y}Z`, c) + P(`M${x} ${y - h}L${x - w * 0.3} ${y - h * 0.7}l${w * 0.13} ${h * 0.05}l${w * 0.1} ${-h * 0.06}l${w * 0.1} ${h * 0.09}l${w * 0.12} ${-h * 0.08}L${x + w * 0.3} ${y - h * 0.7}Z`, '#fff'); };
+      o += peak(W * 0.2, 40 * u, 48 * u, '#bccfe8') + peak(W * 0.82, 44 * u, 52 * u, '#b5c9e5') + peak(W * 0.52, 34 * u, 36 * u, '#c8d8ee');
+      o += hill(W, H, g, 3 * u, '#e6effb', 0.3);
+      [[0.06, 8, 1], [0.19, 5, 0.8], [0.93, 8, 1.1], [0.79, 5, 0.75]].forEach(([x, y, s]) => { o += at(W * x, g + y * u, u * s, pine('#9ccdb4', '#fff')); });
+      // a cabin with a warm window
+      const cabin = R(7, -27, 5, 10, '#c98f7d') + R(6.3, -28.5, 6.4, 2.6, '#fff', 1) + R(-14, -14, 28, 15, '#d9a98a') + L('M-14 -9.5H14M-14 -5H14', '#c9967a', 0.7) + P('M-18 -13L0 -26L18 -13L15.5 -10.5L0 -21L-15.5 -10.5Z', '#fff') + P('M-14 -11.5L0 -21L14 -11.5V-10H-14Z', '#d9a98a') + R(-10, -10, 7, 6.4, '#ffe9a8', 0.8) + L('M-6.5 -10V-3.6M-10 -6.8H-3', '#fff', 0.9) + R(3, -10, 7, 11, '#b77c69', 0.8) + C(8.4, -4.5, 0.6, '#ffe9a8');
+      o += at(W * 0.6, g + 9 * u, u * 1.1, cabin);
+      o += hill(W, H, H * 0.76, 2.6 * u, '#f7fbff', 2.4) + hill(W, H, H * 0.88, 2 * u, '#eaf2fc', 5);
+      const snowman = C(0, -7, 8, '#fff', 'stroke="#d5e2f3" stroke-width="0.8"') + C(0, -19, 5.8, '#fff', 'stroke="#d5e2f3" stroke-width="0.8"') + L('M-7.5 -10L-15 -16M-13 -14.4L-15.5 -13M7.5 -10L15 -15M13 -13.6L15.4 -12', '#b08d6f', 1) + R(-5.5, -25.4, 11, 1.8, '#7d8fae', 0.8) + R(-3.6, -32, 7.2, 7, '#7d8fae', 0.8) + R(-3.6, -27.4, 7.2, 1.6, '#ffadad') + C(-2, -20, 0.75, '#55617a') + C(2, -20, 0.75, '#55617a') + P('M0 -18.8L6 -17.6L0 -17Z', '#ffb06b') + [-11, -7.5, -4].map((y) => C(0, y, 0.85, '#7d8fae')).join('');
+      o += at(W * 0.25, H * 0.88, u * 1.15, snowman);
+      const flake = (x, y, r) => [0, 60, 120].map((a) => `<rect x="${x - 0.35 * u}" y="${y - r}" width="${0.7 * u}" height="${2 * r}" rx="${0.35 * u}" fill="#fff" transform="rotate(${a} ${x} ${y})"/>`).join('');
+      for (let i = 0; i < 30; i++) o += i % 4 ? C(rnd(i, 10) * W, rnd(i, 11) * H * 0.8, (0.6 + (i % 3) * 0.35) * u, '#fff') : flake(rnd(i, 10) * W, rnd(i, 11) * H * 0.6, 2.6 * u);
+      return o;
+    },
+    pond(W, H, u) {
+      const g = H * 0.42;
+      let o = grad('s', [[0, '#c9e9fb'], [1, '#f6fbea']]) + grad('w', [[0, '#b4e3e6'], [1, '#8fcfdb']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.82, H * 0.14, u, sun()) + at(W * 0.22, H * 0.15, u, cloud()) + at(W * 0.55, H * 0.22, u * 0.7, cloud());
+      o += hill(W, H, g - 8 * u, 3 * u, '#cdebc0', 2) + [0.07, 0.2, 0.9].map((x, i) => at(W * x, g - (i === 1 ? 2 : 0) * u, u * (1.05 - i * 0.12), tree())).join('') + hill(W, H, g, 2 * u, '#b4df9f', 0.3);
+      // the water, with a bank all round the far side
+      o += P(`M0 ${H}V${g + 14 * u}C${W * 0.2} ${g + 4 * u} ${W * 0.75} ${g + 3 * u} ${W} ${g + 12 * u}V${H}Z`, '#e7d9ae') + P(`M0 ${H}V${g + 17 * u}C${W * 0.2} ${g + 7 * u} ${W * 0.75} ${g + 6 * u} ${W} ${g + 15 * u}V${H}Z`, 'url(#w)');
+      for (let i = 0; i < 9; i++) o += waveLine((0.04 + rnd(i, 12) * 0.82) * W, g + 20 * u + (H - g - 26 * u) * ((i + 0.5) / 9), 2, u, '#d9f3f5', 0.8 * u);
+      // a little jetty
+      const jx = W * 0.6;
+      o += [-8, 8].map((x) => R(jx + x * u - u, g + 8 * u, 2 * u, 25 * u, '#b98f6c', 0.6 * u)).join('') + P(`M${jx - 7 * u} ${g + 5 * u}h${14 * u}l${4 * u} ${20 * u}h${-22 * u}Z`, '#dcb58e');
+      for (let i = 1; i < 6; i++) { const y = g + (5 + i * 3.5) * u, w = 7 + i * 0.7; o += R(jx - w * u, y, 2 * w * u, 0.6 * u, '#c69c75'); }
+      const pad = (c, flower) => `<ellipse rx="9" ry="3.6" fill="${c}"/>` + P('M0 0L9.5 -1.6L8.6 2Z', '#9ad6de') + (flower ? [-50, -25, 0, 25, 50].map((r) => `<ellipse cx="-2" cy="-4" rx="1.5" ry="3.6" fill="${Math.abs(r) === 50 ? '#ffc2d4' : '#ffdbe6'}" transform="rotate(${r} -2 -1)"/>`).join('') + C(-2, -2, 1.1, '#ffe08a') : '');
+      [[0.2, 0.7, 1.1, 1], [0.42, 0.78, 0.9, 0], [0.82, 0.74, 1, 0], [0.7, 0.88, 1.25, 1], [0.12, 0.9, 1, 0], [0.4, 0.95, 1.1, 0]].forEach(([x, y, s, f], i) => { o += at(W * x, H * y, u * s, pad(i % 2 ? '#9bd49a' : '#8ccb93', f)); });
+      // bulrushes at the edges
+      const rushes = (n) => Array.from({ length: n }, (_, i) => { const x = i * 4 - n * 2, h = 24 + ((i * 7) % 11); return L(`M${x} 0Q${x + 1} ${-h / 2} ${x + (i % 2 ? 2 : -1)} ${-h}`, '#93c98a', 1.2) + (i % 2 ? '' : R(x - 2.4, -h - 5, 2.9, 8, '#c39a76', 1.4)); }).join('') + P('M-9 0C-12 -8 -12 -14 -15 -19C-8 -14 -6 -8 -5 0ZM8 0C10 -8 12 -13 15 -17C13 -10 13 -5 12 0Z', '#a7d79c');
+      return o + at(W * 0.04 + 4 * u, H * 0.81, u, rushes(5)) + at(W * 0.97 - 5 * u, H * 1.0, u * 1.2, rushes(5));
     },
   };
 
