@@ -51,6 +51,8 @@ async function init() {
   holdToOpenPanel();
   els.shuffleBtn.addEventListener('click', shuffleStickers);
   els.scenesBtn.addEventListener('click', openSceneTray);
+  els.pagePrev.addEventListener('click', () => turnPage(-1));
+  els.pageNext.addEventListener('click', () => turnPage(1));
   els.playToggle.addEventListener('click', () => setPlaying(!state.playing));
   // a tap outside the tray closes it
   els.sceneTray.addEventListener('click', (e) => { if (e.target === els.sceneTray) els.sceneTray.close(); });

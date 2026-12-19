@@ -67,7 +67,11 @@ function showPrizeConfirm(emoji) {
 
 function pickPrize(emoji) {
   const key = addPrize(emoji);
-  if (state.playing) state.stickersToPop.push(key); // in sticker play it pops straight onto the board
+  if (state.playing) { // in sticker play it pops straight onto the open page
+    putOnPage(key, openPage());
+    saveProgress();
+    state.stickersToPop.push(key);
+  }
   else {
     markStickerToSee(key); // otherwise it flies into the 🐵/🙈 switch and waits there
     state.stickersToFly.push(key);
