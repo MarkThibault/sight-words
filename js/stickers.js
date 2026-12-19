@@ -264,7 +264,7 @@ function forgetStickerSpots(keys) {
   writeStorage(STICKER_SPOTS_KEY, Object.keys(spots).length ? JSON.stringify(spots) : null);
 }
 
-// The finger is over 📦, so letting go puts the sticker away.
+// The finger is over the garbage can, so letting go puts the sticker away.
 function overBox(e) {
   const box = els.boxBtn.getBoundingClientRect();
   return e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom;
@@ -295,6 +295,7 @@ function makeDraggable(el, key) {
       const y = Math.min(board.height, Math.max(0, ev.clientY - board.top - grab.y));
       if (!moved && Math.hypot(x - start.x, y - start.y) > 4) {
         moved = true;
+        els.boxBtn.classList.add('bin');
         playEffect('stickerUp'); // only once it's really lifted, so a tap stays quiet
       }
       el.style.left = `${x}px`;
@@ -306,7 +307,7 @@ function makeDraggable(el, key) {
       el.removeEventListener('pointerup', drop);
       el.removeEventListener('pointercancel', drop);
       el.classList.remove('dragging');
-      els.boxBtn.classList.remove('open');
+      els.boxBtn.classList.remove('open', 'bin');
       if (!moved) return;
       if (ev.type === 'pointerup' && overBox(ev)) {
         putInBox(key);

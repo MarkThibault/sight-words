@@ -31,7 +31,7 @@ const checkStickers = (page) => page.evaluate(() => {
 
 // Stickers are placed while 🏆 🎲 and 🖼️ are tucked away behind the 🐵/🙈 switch, so the spots they slide into have to
 // be kept clear.
-test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ the page name and 📦', async ({ page }) => {
+test('in sticker play, stickers stay out from behind 🏆 🎲 🖼️ the page name and the sticker folder', async ({ page }) => {
   await openApp(page, withStickers);
   await expect(page.locator('#sticker-board .sticker')).toHaveCount(STICKERS);
   await page.waitForLoadState('load'); // every font has arrived

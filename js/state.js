@@ -31,7 +31,7 @@ const els = {
   resetConfirm: $('reset-confirm'), resetYes: $('reset-yes'), resetCancel: $('reset-cancel'),
   resetSave: $('reset-save'), resetSaved: $('reset-saved'),
   welcome: $('welcome'), welcomeGo: $('welcome-go'),
-  stickerBox: $('sticker-box'), boxBtn: $('box-btn'), boxCount: $('box-count'), boxList: $('box-list'), boxClose: $('box-close'),
+  stickerBox: $('sticker-box'), boxBtn: $('box-btn'), boxMini: $('box-mini'), boxList: $('box-list'), boxClose: $('box-close'),
   sceneTray: $('scene-tray'), sceneList: $('scene-list'), sceneHint: $('scene-hint'),
   sceneCelebration: $('scene-celebration'), sceneCelebrationCard: $('scene-celebration-card'), sceneCelebrationTitle: $('scene-celebration-title'),
   sceneCelebrationPreview: $('scene-celebration-preview'), sceneCelebrationDecor: $('scene-celebration-decor'),

@@ -170,7 +170,7 @@ function unlockScene(id) {
 // their scene's page. The others (the set being collected, prizes, and stickers from before sets) are on the dots,
 // or on the page that was open when they arrived, which is saved in `pages`. Saves from before the book have no `pages`,
 // and need nothing else: their stickers are found on their usual pages, in the spots they were dragged to.
-// A sticker can also be in the 📦 box (js/sticker-box.js), on no page at all.
+// A sticker can also be in the box (js/sticker-box.js), on no page at all.
 
 const DOTS_PAGE = 'dots';
 const IN_BOX = 'box';

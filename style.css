@@ -370,7 +370,8 @@ h1 {
   .page-btn { width: 48px; height: 48px; }
   .page-name { padding: 6px 12px; font-size: 1rem; }
 }
-/* the 📦 sticker box, in the other bottom corner. It grows while a sticker is held over it. */
+/* the sticker box, in the other bottom corner: a folder of four tiny stickers. While a sticker is dragged it's a garbage
+   can, which grows with the sticker over it. */
 .box-btn {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
@@ -389,8 +390,12 @@ h1 {
   line-height: 1;
   transition: opacity 0.3s, visibility 0.3s, scale 0.15s;
 }
-.box-btn.open { scale: 1.15; background: #fff3bf; }
-.box-count { position: absolute; top: -10px; right: -8px; min-width: 30px; padding: 3px 7px; background: #fff; border: 3px solid var(--yellow-dark); border-radius: 999px; color: var(--ink); font-size: 1rem; font-weight: 700; line-height: 1.2; text-align: center; }
+.box-btn.open { scale: 1.15; background: #ffe3e3; border-color: #ff8787; }
+.box-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 84%; height: 84%; }
+.box-mini span { display: grid; place-items: center; background: var(--bg); border-radius: 9px; font-size: 1.6rem; line-height: 1; }
+.box-bin { display: none; }
+.box-btn.bin .box-mini { display: none; }
+.box-btn.bin .box-bin { display: block; }
 .sticker-box {
   position: fixed;
   inset: auto 0 0;
@@ -425,6 +430,7 @@ h1 {
 .box-where { position: absolute; top: 2px; right: max(0px, calc(50% - 44px)); padding: 3px; background: #fff; border: 2px solid var(--yellow); border-radius: 50%; font-size: 0.9rem; line-height: 1; }
 @media (max-width: 560px) {
   .box-btn { width: 68px; height: 68px; border-radius: 22px; font-size: 2.4rem; }
+  .box-mini span { border-radius: 7px; font-size: 1.25rem; }
   .box-sticker { height: 66px; }
   .box-sticker .sticker { --s: 60px; }
   .box-where { right: max(0px, calc(50% - 34px)); font-size: 0.75rem; }
@@ -432,6 +438,7 @@ h1 {
 /* sideways phones are short, so the box takes more of the screen */
 @media (max-height: 520px) {
   .box-btn { width: 68px; height: 68px; border-radius: 22px; font-size: 2.4rem; }
+  .box-mini span { border-radius: 7px; font-size: 1.25rem; }
   .sticker-box { height: 62dvh; }
 }
 /* the switch's red bubble goes away in sticker play, where 🏆 and 🖼️ count their own */
