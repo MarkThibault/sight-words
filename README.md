@@ -74,7 +74,7 @@ Every unlocked scene is a page, after the dots, and each page has its own sticke
 
 - A finished set's five stickers live on their scene's page. The others (the set being collected, prize stickers, and stickers from before sets) are on the dots, or on the page that was open when sticker play first showed them.
 - When a set is finished, its stickers leave the pages they were collected on and come together on their new one. Sticker play then opens at that page, and all five pop out.
-- Each page remembers where its stickers were dragged, and **🎲** mixes up only the open page.
+- Each page remembers where its stickers were dragged, and **🎲** mixes up only the open page. It always shows: on an empty page a tap wiggles the sticker folder instead, as a hint to take some out (or the 🐵 / 🙈 switch, before the first sticker).
 - Saves and copies from before the book still load: each sticker is found on its usual page, in the spot it was dragged to.
 
 The rules are in "The sticker book" in `js/progress.js`.
@@ -224,7 +224,7 @@ Every pull request plays the app in a real browser, at a phone size and a tablet
 | `hold.spec.js` | With a real touch, holding **⚙️** opens the Grown-up corner even when the finger slips off the button, **Keep holding…** shows beside it, letting go early or sliding far away says **Hold longer** and opens nothing, and the message fits between the 🐵 switch and **⚙️** on small phones |
 | `backup.spec.js` | Save a copy downloads progress, turned-off words and switches but not the voice, Load a copy asks first (Keep and back change nothing) then replaces everything and reloads, a file that isn't a copy, or a copy from a newer version, is turned away, and Reset's Save a copy first saves one and leaves the question open |
 | `privacy.spec.js` | The grown-up guide links to the privacy page, which opens in its own tab, in the app's font, with nothing from another site |
-| `pages.spec.js` | The sticker book: each scene is a page with its own stickers, ◀ ▶ go around them, 🎲 mixes up only the open page, a new sticker lands on the open page, a finished set comes together on its own page, and older progress keeps every sticker and dragged spot |
+| `pages.spec.js` | The sticker book: each scene is a page with its own stickers, ◀ ▶ go around them, 🎲 mixes up only the open page and wiggles the folder on an empty one, a new sticker lands on the open page, a finished set comes together on its own page, and older progress keeps every sticker and dragged spot |
 | `box.spec.js` | The sticker box: its folder shows the first four stickers and no number, the stickers always keep their order, with no bubble for the page one is on, a tap puts a sticker on the page, above the open box, or back while the others stay put, the folder turns into a garbage can while a sticker is dragged and puts it away, back closes the box first, a page takes any number of stickers without shrinking or hiding one, and a finished set comes out of the box onto its new page |
 | `storage.spec.js` | Installed, the app asks the browser once to keep its progress; in a browser tab, or once it's kept, it never asks |
 | `order.spec.js` | `words.json` holds the approved 100 words in learning order, every word has its sound parts, and **Let's Read**, **Listen & tap** and **Build the word** always include the next 4 words without a star, even ones just shown, skipping turned-off words, while **Check-up** waits for a star and plays only starred words, the ones not seen for the longest |
