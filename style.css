@@ -427,13 +427,11 @@ h1 {
 .box-sticker .sticker { --s: 80px; left: 50%; top: 50%; }
 .box-sticker.here .sticker { opacity: 0.28; }
 .box-sticker:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
-.box-where { position: absolute; top: 2px; right: max(0px, calc(50% - 44px)); padding: 3px; background: #fff; border: 2px solid var(--yellow); border-radius: 50%; font-size: 0.9rem; line-height: 1; }
 @media (max-width: 560px) {
   .box-btn { width: 68px; height: 68px; border-radius: 22px; font-size: 2.4rem; }
   .box-mini span { border-radius: 7px; font-size: 1.25rem; }
   .box-sticker { height: 66px; }
   .box-sticker .sticker { --s: 60px; }
-  .box-where { right: max(0px, calc(50% - 34px)); font-size: 0.75rem; }
 }
 /* sideways phones are short, so the box takes more of the screen */
 @media (max-height: 520px) {
