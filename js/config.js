@@ -63,18 +63,15 @@ const UPDATE_RELOAD_WAIT_MS = 3000; // reloads anyway if the new version hasn't 
 const STICKER_COLORS = ['#e03131', '#e8590c', '#e67700', '#2f9e44', '#0c8599', '#1971c2', '#7048e8', '#c2255c'];
 // Stickers come in sets, each with a scene for the home screen. Every "I know it!" earns the next sticker of the
 // first set with one still missing, in the order listed here (and shown in the star pill), and finishing a set unlocks its scene. Each set needs SET_SIZE stickers.
-// A scene is a soft background (.scene-<id> in style.css) plus a few faded emoji: [emoji, size in px on a tablet,
-// left %, top %]. Scene emoji and icons never repeat a set's sticker, so they're never mistaken for stickers.
+// A scene is a picture drawn in js/scene-art.js. The ones not drawn yet are a soft background ([data-bg] in style.css)
+// plus `decor`, a few faded emoji: [emoji, size in px on a tablet, left %, top %]. Scenes and icons never repeat a set's
+// sticker, so they're never mistaken for stickers.
 const SET_SIZE = 5;            // stickers in a set, which is also the stars it takes to unlock a scene
 const STICKER_SETS = [
-  { id: 'beach', name: 'The Beach', icon: '🏖️', stickers: ['🦀', '🐚', '⛵', '🌴', '🍦'],
-    decor: [['☀️', 64, 70, 3], ['☁️', 46, 33, 8], ['☁️', 36, 12, 18], ['🏖️', 110, 4, 84], ['☁️', 40, 88, 30]] },
-  { id: 'space', name: 'Outer Space', icon: '🌌', stickers: ['🚀', '🌙', '🪐', '👽', '🛸'],
-    decor: [['🌑', 80, 74, 6], ['☄️', 50, 3, 30], ['🌍', 76, 5, 74], ['✨', 40, 90, 52], ['✨', 34, 30, 6]] },
-  { id: 'sea', name: 'Under the Sea', icon: '🌊', stickers: ['🐙', '🐠', '🐳', '🦈', '🐡'],
-    decor: [['🫧', 50, 30, 14], ['🐟', 46, 86, 30], ['🪸', 100, 4, 86], ['🌿', 90, 90, 86], ['🫧', 40, 70, 92]] },
-  { id: 'farm', name: 'The Farm', icon: '🌾', stickers: ['🐮', '🐷', '🐔', '🐴', '🚜'],
-    decor: [['☀️', 60, 88, 6], ['☁️', 44, 28, 9], ['☁️', 34, 62, 15], ['🌾', 70, 5, 88], ['🏡', 84, 93, 80]] },
+  { id: 'beach', name: 'The Beach', icon: '🏖️', stickers: ['🦀', '🐚', '⛵', '🌴', '🍦'] },
+  { id: 'space', name: 'Outer Space', icon: '🌌', stickers: ['🚀', '🌙', '🪐', '👽', '🛸'] },
+  { id: 'sea', name: 'Under the Sea', icon: '🌊', stickers: ['🐙', '🐠', '🐳', '🦈', '🐡'] },
+  { id: 'farm', name: 'The Farm', icon: '🌾', stickers: ['🐮', '🐷', '🐔', '🐴', '🚜'] },
   { id: 'jungle', name: 'The Jungle', icon: '🍃', stickers: ['🦁', '🐵', '🦜', '🐯', '🐘'],
     decor: [['🌿', 90, 4, 12], ['🍃', 50, 92, 18], ['🌺', 46, 8, 72], ['🌿', 80, 95, 84], ['🍃', 40, 50, 95]] },
   { id: 'garden', name: 'The Garden', icon: '🌷', stickers: ['🌻', '🌸', '🐝', '🐞', '🦋'],
@@ -85,8 +82,7 @@ const STICKER_SETS = [
     decor: [['❄️', 50, 8, 10], ['☁️', 44, 40, 7], ['❄️', 38, 90, 24], ['🏔️', 110, 4, 84], ['🌲', 80, 94, 84]] },
   { id: 'pond', name: 'The Pond', icon: '💧', stickers: ['🦆', '🦢', '🐊', '🐌', '🐛'],
     decor: [['☀️', 56, 88, 6], ['☁️', 40, 24, 10], ['🌾', 80, 4, 86], ['🍃', 44, 92, 44], ['🌱', 50, 94, 90]] },
-  { id: 'town', name: 'Busy Town', icon: '🏙️', stickers: ['🚕', '🚓', '🚑', '🚲', '🛴'],
-    decor: [['🏙️', 100, 5, 86], ['☁️', 44, 30, 8], ['🚦', 46, 92, 40], ['🏢', 80, 94, 84], ['☁️', 34, 70, 14]] },
+  { id: 'town', name: 'Busy Town', icon: '🏙️', stickers: ['🚕', '🚓', '🚑', '🚲', '🛴'] },
   { id: 'camp', name: 'Camping', icon: '🏕️', stickers: ['⛺', '🔦', '🦝', '🌰', '🍄'],
     decor: [['🌲', 90, 4, 84], ['🌲', 70, 94, 82], ['🏕️', 60, 50, 94], ['☁️', 40, 26, 9], ['🪨', 40, 88, 30]] },
   { id: 'music', name: 'Music Show', icon: '🎵', stickers: ['🎸', '🎺', '🎻', '🎹', '🎷'],

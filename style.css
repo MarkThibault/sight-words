@@ -773,22 +773,10 @@ h1 {
 }
 
 /* ---------- Scenes ---------- */
-/* Soft, light backgrounds behind the stickers, unlocked by finishing a sticker set. The dots are the free one. */
+/* Soft backgrounds behind the stickers, unlocked by finishing a sticker set. The dots are the free one. Drawn scenes are in
+   js/scene-art.js; these are the ones not drawn yet. */
 
 [data-bg="dots"] { background-color: var(--bg); background-image: radial-gradient(var(--dots) 2px, transparent 2.5px); background-size: 28px 28px; }
-[data-bg="beach"] { background:
-  radial-gradient(ellipse 60% 22px at 30% 63%, rgba(255, 255, 255, 0.7), transparent 70%),
-  linear-gradient(#dff3ff 0%, #eef8ff 52%, #bfe4f2 52%, #cdeaf4 62%, #fbecc8 62%, #f7e2b3 100%); }
-/* pale lavender, not black: a dark sky would make the cream panel glare and the sticker tags hard to read */
-[data-bg="space"] { background:
-  radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 46px 46px,
-  radial-gradient(#fff 1px, transparent 1.6px) 23px 23px / 46px 46px,
-  linear-gradient(#e6e1ff, #dbe4ff 60%, #e9dcff); }
-[data-bg="sea"] { background:
-  radial-gradient(circle at 50% 50%, transparent 5px, rgba(255, 255, 255, 0.75) 6px, transparent 7.5px) 0 0 / 90px 120px,
-  radial-gradient(circle at 50% 50%, transparent 3px, rgba(255, 255, 255, 0.65) 4px, transparent 5.5px) 45px 60px / 90px 120px,
-  linear-gradient(#e3f8f8, #c9eef0 70%, #b9e5e2); }
-[data-bg="farm"] { background: linear-gradient(#e7f5ff 0 55%, #d8f0c4 55% 100%); }
 [data-bg="jungle"] { background: linear-gradient(#e6f7e3, #cdebc6); }
 [data-bg="garden"] { background:
   radial-gradient(#ffd6e7 3px, transparent 3.5px) 0 0 / 60px 60px,
@@ -805,7 +793,6 @@ h1 {
 [data-bg="pond"] { background:
   radial-gradient(ellipse 40px 6px at 50% 50%, rgba(255, 255, 255, 0.7), transparent 70%) 0 0 / 160px 70px,
   linear-gradient(#eef9ff 0 50%, #d8f2e3 50% 58%, #cdebf3 58% 100%); }
-[data-bg="town"] { background: linear-gradient(#e7f5ff 0 64%, #e9ecef 64% 72%, #dee2e6 72% 100%); }
 [data-bg="camp"] { background:
   radial-gradient(#fff 1.4px, transparent 2px) 0 0 / 52px 52px,
   linear-gradient(#e5f0ff 0 58%, #dcefd2 58% 100%); }
@@ -837,6 +824,9 @@ h1 {
 
 /* a scene's faded emoji: no white edge, so they're never mistaken for stickers. Sized for a tablet, smaller on phones. */
 .scene-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* a drawn scene fills its space, made for its size. Between sizes (a turning screen) it stretches for a moment. */
+.scene-decor { background-size: 100% 100%; }
+.scene-thumb { background-size: cover; background-position: center; }
 .scene-decor > span {
   position: absolute;
   translate: -50% -50%;
@@ -916,6 +906,7 @@ h1 {
   border-radius: 14px;
 }
 .thumb-icon { font-size: 2rem; line-height: 1; }
+.scene-thumb.drawn { justify-content: flex-end; padding-bottom: 5px; }
 .thumb-set { display: flex; gap: 1px; padding: 2px 5px; font-size: 15px; font-weight: 700; line-height: 1.1; background: rgba(255, 255, 255, 0.75); border-radius: 999px; }
 .scene-thumb.current { border-color: var(--green); box-shadow: 0 0 0 3px #b2f2bb; }
 .scene-thumb.current::after {
@@ -984,7 +975,7 @@ h1 {
 .scene-celebration h2 { margin: 0; color: var(--accent); font-size: 2.2rem; }
 .scene-preview { position: relative; height: 200px; margin: 16px 0 0; overflow: hidden; border: 4px solid #fff3bf; border-radius: 24px; }
 .scene-preview .scene-decor > span { font-size: calc(var(--size) * 0.7px); opacity: 0.55; }
-.scene-preview-name { position: absolute; left: 0; right: 0; top: 24px; margin: 0; font-size: 1.7rem; font-weight: 700; }
+.scene-preview-name { position: absolute; left: 0; right: 0; top: 24px; margin: 0; font-size: 1.7rem; font-weight: 700; text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 8px #fff; }
 .scene-preview-set { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 10px; font-size: 2.6rem; line-height: 1; }
 .scene-preview-set > span { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3)); }
 /* empties as the card's time runs out */
