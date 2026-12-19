@@ -234,6 +234,7 @@ Every pull request plays the app in a real browser, at a phone size and a tablet
 | `updates.spec.js` | With a real service worker: the installed app opens in its font and plays its recordings with no connection, a new version downloads in the background and the **Update** button installs it with progress kept and only the new saved copy left, a downloaded version installs by itself when the app is next opened, and **Update** still works after another window of the app has installed the new version. Each test runs its own server at `127.0.0.1` (offline play is off on `localhost`) that switches to the next version the way the version bump does |
 | `devtools.spec.js` | The 🛠️ panel's jumps lead to the real trophy, prize and "set complete!" moments, **2 stickers waiting** sends two stickers into the switch, **Next round: 2 words** shortens only the next round, and **Restore my progress** puts saved progress back exactly, and **Home panel** previews how see-through the panel is without saving, back to `HOME_PANEL_ALPHA` on reload |
 | `welcome.spec.js` | On a new device the welcome shows once and back closes it, then the hand moves from **Let's Read!** to the word and goes once it's heard, picking up after a reload; a device that played before never sees either, 🛠️ shows them again without touching progress, and **Start fresh** clears everything until **Restore my progress** puts it back |
+| `sticker-lab.spec.js` | The developer stickers page, opened from 🛠️, draws every scene with its set, and lists every other sticker |
 | `server.spec.js` | `serve.py` has the browser check each file for a newer copy, so edits show on a normal reload, and an unchanged file isn't downloaded again |
 | `layout.spec.js` | Stickers stay off the title, buttons and pills, move out of the way when the font arrives late, stay out from behind 🏆 🎲 and 🖼️ in sticker play, spread into the middle and get bigger there, then go back, can be caught while they glide, and the home screen's dotted lines have the same space above and below, on every size, and the ‹ › of This week sit in the middle of their buttons |
 
@@ -286,6 +287,7 @@ The JavaScript lives in `js/`, as plain scripts loaded in order by `index.html` 
 | `app.js` | Start up and button wiring |
 | `recorder.js` | The sound recorder page (`recorder.html`) |
 | `sound-lab.js` | The developer sound effects page (`sounds.html`), and the ideas tried along the way |
+| `sticker-lab.js` | The developer page of every sticker and scene (`stickers.html`) |
 
 Offline play lives in `sw.js` and the app's name, identity, language, category, orientation, icons and screenshots in `manifest.webmanifest`, both next to `index.html`. The screenshots (`screenshots/`, for install prompts and the app store) are taken from the app itself with made-up progress by `npm run screenshots` (`.github/scripts/make-screenshots.js`): run it again after a change to how the app looks, and look at them before committing. The privacy policy, for the app store and linked from the grown-up guide, is `privacy.html`: if the app ever collects or sends anything, or adds ads, purchases or links out, update it first. The Andika font is in `fonts/`, with its license (`OFL.txt`), so the app needs no other site. The browser tests are in `tests/`, with their settings in `playwright.config.js`.
 
@@ -296,7 +298,7 @@ The version (for example `v1.0.0`) shows in the bottom-right corner of the home 
 The version goes up on its own: each time a pull request is merged into `main`, a GitHub Action (`.github/workflows/bump-version.yml`) raises it, commits the change and tags it (for example `v1.0.1`).
 
 - Every pull request needs exactly one version label, or its Label check fails: **`patch`** (1.0.0 → 1.0.1), **`minor`** (1.0.0 → 1.1.0) or **`major`** (1.0.0 → 2.0.0).
-- The action also updates the `?v=` stamps on the style and script links in `index.html`, `recorder.html`, `sounds.html` and `privacy.html`, and on the recordings, so tablets load the new files instead of old saved copies.
+- The action also updates the `?v=` stamps on the style and script links in `index.html`, `recorder.html`, `sounds.html`, `stickers.html` and `privacy.html`, and on the recordings, so tablets load the new files instead of old saved copies.
 - Because the bot adds a commit to `main` after each merge, pull `main` before starting a new branch.
 
 To bump by hand, run `bash .github/scripts/bump-version.sh patch` (or `minor` / `major`).
@@ -333,9 +335,11 @@ The jumps go through the same code as real play, so what you see is what a child
 
 The panel also links to **🔊 Sound effects** (`sounds.html`), a page that plays every sound effect straight from `js/sound-effects.js`, along with the other ideas tried before each one was picked. To try a new idea, add it to `SOUND_IDEAS` in `js/sound-lab.js` and compare it there.
 
+**🖼️ Stickers and scenes** (`stickers.html`) shows every scene with its set of stickers, then the other stickers, for quick reference. It can draw the scenes for a tablet or a phone, and put each set on its scene at the size the app would show it.
+
 ## Publishing on GitHub Pages
 
-1. Create a new repository on GitHub and upload these files (`index.html`, `recorder.html`, `sounds.html`, `privacy.html`, `sw.js`, `manifest.webmanifest`, `style.css`, `recorder.css`, `words.json`, and the `js`, `audio`, `icons`, `screenshots` and `fonts` folders).
+1. Create a new repository on GitHub and upload these files (`index.html`, `recorder.html`, `sounds.html`, `stickers.html`, `privacy.html`, `sw.js`, `manifest.webmanifest`, `style.css`, `recorder.css`, `words.json`, and the `js`, `audio`, `icons`, `screenshots` and `fonts` folders).
 2. In the repository, go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
 4. After a minute, the site is at `https://<your-username>.github.io/<repository-name>/`.
