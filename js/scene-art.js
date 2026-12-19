@@ -361,9 +361,108 @@ const sceneArt = (() => {
       const flag = L('M0 0V-17', '#fff', 1.2) + P('M0.5 -17L9 -13.6L0.5 -10.4Z', '#ffa59b');
       return o + at(W * 0.08, H * 0.8, u, flag) + at(W * 0.92, H * 0.8, u, flag);
     },
+    sky(W, H, u) {
+      let o = grad('s', [[0, '#a9d6fb'], [0.6, '#d3ecff'], [1, '#fdf3e6']]) + R(0, 0, W, H, 'url(#s)');
+      const bow = Math.max(W * 0.5, 52 * u);
+      ['#ffc2c8', '#ffdcae', '#fff3b5', '#c9ecc7', '#c3dffa', '#dccbf7'].forEach((c, i) => { o += C(W * 0.62, H * 0.86, bow - i * 3.4 * u, 'none', `stroke="${c}" stroke-width="${3.5 * u}" opacity="0.75"`); });
+      o += at(W * 0.16, H * 0.2, u * 1.1, sun());
+      // hot air balloons, striped, with a basket
+      const balloon = (a, b) => L('M-6 8L-3 17M6 8L3 17', '#c9a27e', 0.7) + R(-4, 16, 8, 6, '#d3a77e', 1.2) + R(-4.6, 15.6, 9.2, 1.8, '#b98d6a', 0.9) + P('M0 -17C11 -17 16 -9 14 -2C12 4 8 6 6.5 10H-6.5C-8 6 -12 4 -14 -2C-16 -9 -11 -17 0 -17Z', a) +
+        P('M0 -17C-6 -13 -7 -6 -6 0C-5 5 -3.4 7 -3 10H-6.5C-8 6 -12 4 -14 -2C-13.6 -9 -9 -15 0 -17ZM0 -17C6 -13 7 -6 6 0C5 5 3.4 7 3 10H0.1V-17Z', b, 'opacity="0.85"') + R(-6.8, 9, 13.6, 1.8, '#fff', 0.9);
+      o += at(W * 0.7, H * 0.36, u * 1.3, balloon('#ffb3b3', '#fff0c9')) + at(W * 0.3, H * 0.52, u * 0.9, balloon('#b9a9ee', '#e5dcfb')) + at(W * 0.9, H * 0.18, u * 0.6, balloon('#a3dcc0', '#e6f8ee'));
+      [[0.42, 0.13, 1], [0.9, 0.55, 0.9], [0.1, 0.42, 0.8], [0.52, 0.68, 1]].forEach(([x, y, s]) => { o += at(W * x, H * y, u * s, cloud()); });
+      // a sea of clouds along the bottom
+      const bank = (y, c, size, k) => { let s = ''; const n = Math.ceil(W / (size * 1.25 * u)) + 1; for (let i = 0; i < n; i++) s += C(i * size * 1.25 * u, y + rnd(i, k) * 4 * u, size * (0.85 + rnd(i, k + 1) * 0.35) * u, c); return s + R(0, y, W, H, c); };
+      return o + bank(H * 0.86, '#eaf5ff', 13, 20) + bank(H * 0.93, '#ffffff', 11, 22);
+    },
+    desert(W, H, u) {
+      const g = H * 0.56;
+      let o = grad('s', [[0, '#bfe3f7'], [0.7, '#fdebcf'], [1, '#fddcb8']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.78, H * 0.17, u * 1.15, sun()) + at(W * 0.2, H * 0.16, u * 0.85, cloud());
+      // flat-topped rocks, striped
+      const mesa = (w, h, c, d) => { const p = `M${-w} 2L${-w * 0.72} ${-h * 0.5}L${-w * 0.62} ${-h}H${w * 0.55}L${w * 0.7} ${-h * 0.45}L${w} 2Z`; return P(p, c) + P(`M${-w * 0.66} ${-h * 0.8}H${w * 0.6}L${w * 0.64} ${-h * 0.62}H${-w * 0.7}ZM${-w * 0.78} ${-h * 0.4}H${w * 0.72}L${w * 0.8} ${-h * 0.24}H${-w * 0.86}Z`, d); };
+      o += at(W * 0.2, g, u, mesa(26, 27, '#efb08f', '#e79f7d')) + at(W * 0.56, g, u, mesa(15, 16, '#f3bd9d', '#ecae8b')) + at(W * 0.9, g, u, mesa(19, 22, '#f0b596', '#e9a683'));
+      // a stone arch, then dunes in front
+      o += hill(W, H, g, 3 * u, '#f8d9a4', 1.5);
+      o += at(W * 0.66, g + 11 * u, u * 1.05, P('M-20 1C-21 -12 -16 -23 0 -23C16 -23 21 -12 20 1H10C11 -8 8 -13 0 -13C-8 -13 -11 -8 -10 1Z', '#eeaf8e') + L('M-17 -8C-15 -16 -9 -19 0 -19C9 -19 15 -16 17 -8', '#e59d7c', 1.1));
+      const dune = (y, c, d, k) => P(`M0 ${y + 5 * u}C${W * 0.15 * k} ${y - 8 * u} ${W * 0.35 * k} ${y - 8 * u} ${W * 0.5 * k} ${y + 4 * u}S${W * 0.9} ${y + 12 * u} ${W} ${y - 3 * u}V${H}H0Z`, c) + P(`M${W * 0.28 * k} ${y - 5 * u}C${W * 0.36 * k} ${y - 5 * u} ${W * 0.42 * k} ${y - 2 * u} ${W * 0.5 * k} ${y + 4 * u}S${W * 0.62} ${y + 11 * u} ${W * 0.72} ${y + 8 * u}C${W * 0.5} ${y + 22 * u} ${W * 0.4 * k} ${y + 8 * u} ${W * 0.28 * k} ${y - 5 * u}Z`, d);
+      o += dune(H * 0.72, '#fbe3b4', '#f5d397', 1) + dune(H * 0.87, '#fdebc6', '#f8ddaa', 0.8);
+      for (let i = 0; i < 5; i++) o += L(`M${W * (0.55 + (i % 2) * 0.12)} ${H * 0.8 + i * 4.4 * u}q${4 * u} ${-2 * u} ${8 * u} 0t${8 * u} 0`, '#f0cf93', 0.7 * u);
+      const tumble = C(0, -6, 6, '#dcb585') + [0, 45, 90, 135].map((r) => `<ellipse cy="-6" rx="6" ry="2.6" fill="none" stroke="#c39a69" stroke-width="0.8" transform="rotate(${r} 0 -6)"/>`).join('') + L('M-10 -2H-16M-10 -8H-19', '#e9c78f', 0.9);
+      const stones = P('M-9 1C-10 -6 -4 -9 1 -6C6 -9 11 -4 10 1Z', '#e0b295') + P('M4 1C4 -3 9 -5 13 1Z', '#d4a285');
+      const grass = L('M0 0C-1 -5 -4 -8 -6 -10M0 0C0 -6 0 -9 0 -13M0 0C1 -5 4 -7 6 -9', '#c2cf94', 1.2);
+      return o + at(W * 0.78, H * 0.91, u * 1.1, tumble) + at(W * 0.17, H * 0.86, u * 1.15, stones) + at(W * 0.31, H * 0.95, u, grass) + at(W * 0.92, H * 0.77, u * 0.9, grass);
+    },
+    fair(W, H, u) {
+      const g = H * 0.68;
+      let o = grad('s', [[0, '#ffe3ec'], [0.6, '#fff3d9'], [1, '#fffbe9']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.18, H * 0.24, u, cloud()) + at(W * 0.84, H * 0.3, u * 0.85, cloud());
+      // strings of lights from the top corners
+      const lights = (y, sag, k) => { const n = Math.max(6, Math.round(W / (12 * u))); let s = L(`M0 ${y}Q${W / 2} ${y + sag * 2} ${W} ${y}`, '#d9b7c4', 0.7 * u); for (let i = 1; i < n; i++) { const t = i / n; s += C(W * t, y + sag * 4 * t * (1 - t) + 1.8 * u, 1.9 * u, ['#ffadad', '#ffe08a', '#a8dcb5', '#a5cdf5'][(i + k) % 4]); } return s; };
+      o += lights(H * 0.06, 6 * u, 0) + lights(H * 0.14, 5 * u, 2);
+      o += hill(W, H, g - 7 * u, 3 * u, '#d7edc3', 2.2);
+      const stripes = (pts, top, n, a, b) => { let s = ''; for (let i = 0; i < n; i++) { const [l, r] = pts, x1 = l + ((r - l) * i) / n, x2 = l + ((r - l) * (i + 1)) / n; s += P(`M0 ${top}L${x1} -21L${x2} -21Z`, i % 2 ? a : b); } return s; };
+      const walls = (l, r, n, a, b) => Array.from({ length: n }, (_, i) => R(l + ((r - l) * i) / n, -21, (r - l) / n + 0.2, 22, i % 2 ? a : b)).join('');
+      const scallops = (l, r, n, a, b) => Array.from({ length: n }, (_, i) => { const w = (r - l) / n; return P(`M${l + i * w} -22h${w}v3a${w / 2} ${w / 2} 0 0 1 ${-w} 0Z`, i % 2 ? a : b); }).join('');
+      const tent = (a, b) => walls(-24, 24, 9, b, a) + stripes([-28, 28], -46, 9, b, a) + scallops(-28, 28, 14, '#ffe08a', '#fff') + P('M-7 1C-7 -8 -4 -14 0 -18C4 -14 7 -8 7 1Z', '#b98aa6') + P('M0 -18C-5 -13 -8 -6 -11 1H-5C-4 -6 -2 -12 0 -18ZM0 -18C5 -13 8 -6 11 1H5C4 -6 2 -12 0 -18Z', '#fff5d6') + L('M0 -46V-55', '#c9a27e', 1) + P('M0.4 -55L9 -52L0.4 -49Z', '#a5cdf5');
+      const big = Math.min(1.25, W / (u * 74), g / (u * 60));
+      o += at(W * 0.14, g - 2 * u, u * 0.62, tent('#b9dbf7', '#fff')) + at(W * 0.89, g - 2 * u, u * 0.66, tent('#cdb9f2', '#fff')) + hill(W, H, g, 1.6 * u, '#c2e5ad', 0.4) + at(W * 0.5, g + 4 * u, u * big, tent('#ffa9a9', '#fff'));
+      o += P(`M${W * 0.5 - 8 * u} ${g + 5 * u}h${16 * u}L${W * 0.5 + 30 * u} ${H}h${-60 * u}Z`, '#f7e5bf');
+      for (let i = 0; i < 16; i++) o += C(rnd(i, 31) * W, g + (H - g) * (0.35 + rnd(i, 32) * 0.6), 0.8 * u, i % 2 ? '#fff' : '#ffe08a');
+      // a ticket booth and two pinwheels
+      const booth = R(-9, -16, 18, 17, '#a5cdf5', 1) + R(-6.5, -14, 13, 8, '#e9f5fe', 0.8) + R(-10, -6.4, 20, 2, '#fff', 0.8) + [0, 1, 2, 3, 4].map((i) => P(`M${-11 + i * 4.4} -21h4.4v4a2.2 2.2 0 0 1 -4.4 0Z`, i % 2 ? '#fff' : '#ffc78f')).join('') + R(-11.4, -23, 22.8, 2.6, '#ffc78f', 1) + P('M0 -4L0.9 -2.2L2.8 -2L1.4 -0.8L1.8 1L0 0L-1.8 1L-1.4 -0.8L-2.8 -2L-0.9 -2.2Z', '#ffe08a');
+      const windmill = L('M0 0V-18', '#fff', 1.4) + [0, 90, 180, 270].map((r, i) => `<path d="M0 -18C-1 -24 4 -28 8 -26C7 -22 4 -19 0 -18Z" fill="${['#ffadad', '#ffe08a', '#a8dcb5', '#a5cdf5'][i]}" transform="rotate(${r} 0 -18)"/>`).join('') + C(0, -18, 1.4, '#fff');
+      o += at(W * 0.84, H * 0.87, u * 1.15, booth) + at(W * 0.13, H * 0.9, u * 1.1, windmill) + at(W * 0.24, H * 0.94, u * 0.9, windmill);
+      return o;
+    },
+    picnic(W, H, u) {
+      const g = H * 0.5;
+      let o = grad('s', [[0, '#bfe4ff'], [1, '#f4fbee']]) + R(0, 0, W, H, 'url(#s)');
+      o += at(W * 0.82, H * 0.15, u, sun()) + at(W * 0.46, H * 0.14, u, cloud()) + at(W * 0.64, H * 0.28, u * 0.7, cloud());
+      o += hill(W, H, g - 7 * u, 4 * u, '#cfecc1', 2.8) + at(W * 0.6, g - 3 * u, u * 0.6, tree('#b5dfa5', '#a0d192')) + at(W * 0.7, g - 2 * u, u * 0.5, tree('#b5dfa5', '#a0d192')) + at(W * 0.93, g, u * 0.8, tree()) + hill(W, H, g, 3 * u, '#bbe3a8', 0.5) + hill(W, H, H * 0.7, 2 * u, '#aadb96', 3.6);
+      // a big shady tree, a rope swing on its branch
+      const shade = P('M-5 2C-3 -10 -4 -24 -4 -34H5C5 -24 4 -10 8 2Z', '#c19c79') + L('M3 -27C10 -31 18 -32 24 -33', '#c19c79', 3) + L('M16 -32V-9M23 -33V-9', '#dcc3a0', 0.8) + R(14, -9.6, 11, 2, '#d3a77e', 0.8) +
+        C(-14, -37, 12, '#93cf86') + C(14, -41, 13, '#93cf86') + C(0, -49, 15, '#a5d998') + C(-10, -44, 10, '#a5d998') + C(22, -36, 8, '#a5d998') + C(5, -38, 9, '#a5d998') + [[-14, -40], [4, -52], [16, -44], [-3, -41], [-8, -51]].map(([x, y]) => C(x, y, 1.8, '#ffadad')).join('');
+      o += at(W * 0.18, H * 0.72, u * 1.15, shade);
+      // the blanket, checked, lying on the grass
+      const bw = Math.min(W * 0.36, 40 * u), by = H * 0.83, cx = W * 0.58;
+      const corner = (s, t) => `${cx + (s - 0.5) * 2 * bw * (0.78 + t * 0.3) } ${by - 8 * u + t * 22 * u}`;
+      const cell = (a, b, c, d) => `M${corner(a, c)}L${corner(b, c)}L${corner(b, d)}L${corner(a, d)}Z`;
+      o += P(cell(0, 1, 0, 1), '#fff');
+      for (let i = 0; i < 8; i += 2) o += P(cell(i / 7, (i + 1) / 7, 0, 1), '#ffb0b0', 'opacity="0.55"');
+      for (let i = 0; i < 5; i += 2) o += P(cell(0, 1, i / 5, (i + 1) / 5), '#ffb0b0', 'opacity="0.55"');
+      const basket = L('M-11 -11C-10 -26 10 -26 11 -11', '#c08f64', 2) + P('M-14 -11H14L11.5 2H-11.5Z', '#dcae80') + L('M-12.9 -6.6H12.9M-12.2 -2.4H12.2', '#c8976a', 0.9) + [-8, -3, 2, 7].map((x) => L(`M${x + 0.5} -11L${x * 0.86 + 0.5} 2`, '#c8976a', 0.7)).join('') + P('M-14.6 -13H14.6V-10H8L4.6 -5L1 -10H-14.6Z', '#fff') + R(-14.6, -13, 29.2, 1.4, '#ffb0b0', 0.6);
+      const apple = C(-1.4, -3.4, 3.4, '#ff9f9a') + C(1.4, -3.4, 3.4, '#ff9f9a') + L('M0 -6.4C0 -8 0.6 -9 1.4 -9.6', '#b98d6a', 0.8) + P('M1 -8C3 -10 5 -9.6 5.6 -8.6C4.2 -7.2 2.4 -7 1 -8Z', '#a5d998');
+      const jug = P('M-5 -15H5L6 1H-6Z', '#fff3b5') + P('M-5 -15H5L5.2 -12H-5.2Z', '#fff') + L('M5.4 -11C11 -11 11 -3 6 -3', '#ffe9a0', 1.4) + C(-1, -5, 2.2, '#ffe08a');
+      o += at(cx - bw * 0.28, by + 2 * u, u * 1.1, basket) + at(cx + bw * 0.52, by + 1 * u, u, jug) + at(cx + bw * 0.26, by + 8 * u, u, apple) + at(cx + bw * 0.1, by + 6 * u, u * 0.9, apple);
+      const daisy = [0, 72, 144, 216, 288].map((r) => `<ellipse cy="-1.9" rx="1.1" ry="1.9" fill="#fff" transform="rotate(${r})"/>`).join('') + C(0, 0, 1, '#ffd766');
+      [[0.06, 0.86], [0.14, 0.95], [0.93, 0.74], [0.95, 0.93], [0.38, 0.73], [0.8, 0.69], [0.24, 0.81]].forEach(([x, y]) => { o += at(W * x, H * y, u, daisy); });
+      return o;
+    },
+    night(W, H, u) {
+      const g = H * 0.68;
+      let o = grad('s', [[0, '#b3bff0'], [0.55, '#d3cbf6'], [1, '#f7dfee']]) + R(0, 0, W, H, 'url(#s)');
+      for (let i = 0; i < 52; i++) o += C(rnd(i, 41) * W, rnd(i, 42) * H * 0.58, (0.35 + (i % 3) * 0.28) * u, '#fff');
+      o += at(W * 0.24, H * 0.2, u * 1.25, C(0, 0, 14, '#fffbe4', 'opacity="0.35"') + C(0, 0, 10.5, '#fff8db') + C(-3.4, -2, 2.2, '#f6ecc2') + C(3.6, 3.4, 1.6, '#f6ecc2') + C(3, -4.8, 1.2, '#f6ecc2') + C(-2, 5, 1.1, '#f6ecc2'));
+      [[0.5, 0.13, 1.1], [0.72, 0.27, 0.9], [0.9, 0.12, 1], [0.1, 0.44, 0.8], [0.45, 0.4, 0.8]].forEach(([x, y, s]) => { o += at(W * x, H * y, u * s, twinkle()); });
+      // a pattern of joined stars, like a star map
+      const cx = W * 0.66, cy = H * 0.36, pts = [[-14, 5], [-6, 0], [2, 3], [9, -4], [18, -3], [15, 6]];
+      o += L(pts.map(([x, y], i) => `${i ? 'L' : 'M'}${cx + x * u} ${cy + y * u}`).join(''), '#ffffff99', 0.5 * u) + pts.map(([x, y]) => C(cx + x * u, cy + y * u, 1.3 * u, '#fff')).join('');
+      o += `<g opacity="0.75">${at(W * 0.86, H * 0.45, u, cloud())}${at(W * 0.2, H * 0.5, u * 0.8, cloud())}</g>`;
+      o += hill(W, H, g - 12 * u, 6 * u, '#bfc0ea', 0.6) + hill(W, H, g - 4 * u, 4 * u, '#aebfe0', 3);
+      // houses with their lights on, and trees between them
+      const house = (wall, roof) => R(5, -31, 4, 9, roof) + R(-11, -19, 22, 20, wall) + P('M-14 -18L0 -31L14 -18Z', roof) + [[-8, -15], [2, -15], [-8, -7]].map(([x, y]) => R(x, y, 6, 5.4, '#ffeeb0', 0.8) + L(`M${x + 3} ${y}v5.4M${x} ${y + 2.7}h6`, '#fff', 0.6)).join('') + P('M2 1V-5A3 3 0 0 1 8 -5V1Z', roof) + C(0, -23, 2, '#ffeeb0');
+      o += hill(W, H, g, 2.4 * u, '#9fcdb8', 1);
+      const colors = [['#d9cdf3', '#a493d6'], ['#f5cfdc', '#d693b0'], ['#cbdcf5', '#8ea9da']];
+      const n = Math.max(3, Math.round(W / (38 * u)));
+      for (let i = 0; i < n; i++) { const x = (W * (i + 0.5)) / n; o += at(x + W / n / 2, g + 3 * u, u, pine('#7fb59f')) + at(x, g + 5 * u, u, house(...colors[i % 3])); }
+      o += hill(W, H, H * 0.79, 2 * u, '#aed8c0', 4);
+      o += P(`M0 ${H * 0.9}C${W * 0.3} ${H * 0.84} ${W * 0.6} ${H * 0.96} ${W} ${H * 0.87}V${H * 0.87 + 9 * u}C${W * 0.6} ${H * 0.96 + 9 * u} ${W * 0.3} ${H * 0.84 + 9 * u} 0 ${H * 0.9 + 9 * u}Z`, '#e6dcef');
+      return o + at(W * 0.05, H * 0.88, u * 1.3, pine('#8cc2a9')) + at(W * 0.95, H * 0.86, u * 1.3, pine('#8cc2a9'));
+    },
   };
 
-  // The scene as a CSS background, or null for one not drawn yet (its set has `decor` instead).
+  // The scene as a CSS background. null for an unknown scene, or a space with no size (it isn't showing).
   return (id, W, H) => {
     if (!Object.hasOwn(ART, id) || !W || !H) return null;
     const shapes = ART[id](W, H, 3 + Math.min(W, H) / 160).replace(/\d+\.\d{3,}/g, (n) => Number(n).toFixed(2));
