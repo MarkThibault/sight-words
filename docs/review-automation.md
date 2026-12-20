@@ -2,7 +2,7 @@
 
 **Status:** in progress. Each finished step says so.
 
-The app has no build step or tests, so every pull request is checked by hand. These steps add automatic checks, cheapest first. Each one can ship on its own.
+When this plan was written, the app had no tests, so every pull request was checked by hand. These steps add automatic checks, cheapest first. Each one can ship on its own.
 
 | Step | What it adds | Effort | Cost |
 | --- | --- | --- | --- |
@@ -22,8 +22,9 @@ Add a GitHub Action that runs on every pull request and passes or fails on:
 
 - ✅ **Script errors:** a syntax check on every file in `js/`, for example `node --check`.
 - ✅ **Missing recordings:** every word in `words.json` has a clip in `audio/words/`, and every sound used in `WORD_PARTS` has a clip in `audio/sounds/`.
+- ✅ **Missing sticker pictures:** every sticker has its picture in `stickers/`.
 - ✅ **Missing phonics:** every word in `words.json` has an entry in `WORD_PARTS`. This should be a warning, not a failure, because a word without one still works with **Sound it out** hidden.
-- ✅ **Broken links:** every local file that `index.html`, `recorder.html` and `sounds.html` link to exists.
+- ✅ **Broken links:** every local file that each page (`index.html`, `recorder.html`, `sounds.html`, `stickers.html` and `privacy.html`) links to exists.
 
 A missing clip is the main reason for this step: it fails quietly today, because the app falls back to the device's voice.
 
